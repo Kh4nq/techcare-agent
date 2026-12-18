@@ -1,0 +1,62 @@
+[
+  {
+    "product_id": "SKU001",
+    "name": "Bàn phím cơ",
+    "price_vnd": 590000,
+    "stock": 3
+  },
+  {
+    "product_id": "SKU002",
+    "name": "Chuột không dây",
+    "price_vnd": 290000,
+    "stock": 6
+  },
+  {
+    "product_id": "SKU003",
+    "name": "Tai nghe USB",
+    "price_vnd": 450000,
+    "stock": 9
+  },
+  {
+    "product_id": "SKU004",
+    "name": "Hub USB-C",
+    "price_vnd": 390000,
+    "stock": 12
+  },
+  {
+    "product_id": "SKU005",
+    "name": "Cáp HDMI",
+    "price_vnd": 120000,
+    "stock": 15
+  },
+  {
+    "product_id": "SKU006",
+    "name": "Đế laptop",
+    "price_vnd": 250000,
+    "stock": 18
+  },
+  {
+    "product_id": "SKU007",
+    "name": "Webcam",
+    "price_vnd": 690000,
+    "stock": 21
+  },
+  {
+    "product_id": "SKU008",
+    "name": "SSD ngoài",
+    "price_vnd": 1590000,
+    "stock": 24
+  },
+  {
+    "product_id": "SKU009",
+    "name": "Balo laptop",
+    "price_vnd": 490000,
+    "stock": 27
+  },
+  {
+    "product_id": "SKU010",
+    "name": "Lót chuột",
+    "price_vnd": 90000,
+    "stock": 0
+  }
+]

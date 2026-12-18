@@ -1,0 +1,7 @@
+# Dependencies trực tiếp; requirements.lock.txt chứa phiên bản đã kiểm tra.
+pydantic>=2.10,<3
+pydantic-settings>=2.7,<3
+openai>=2,<3
+langgraph>=1.0.10,<2
+langgraph-checkpoint-sqlite>=3.0.1,<4
+pytest>=8,<10

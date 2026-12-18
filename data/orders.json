@@ -1,0 +1,302 @@
+[
+  {
+    "order_id": "TC1001",
+    "customer_id": "CUS001",
+    "status": "delivered",
+    "placed_on": "2026-12-10",
+    "delivered_on": "2026-12-12",
+    "items": [
+      {
+        "product_id": "SKU001",
+        "quantity": 1,
+        "unit_price_vnd": 590000
+      }
+    ],
+    "total_vnd": 590000
+  },
+  {
+    "order_id": "TC1002",
+    "customer_id": "CUS002",
+    "status": "shipping",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU002",
+        "quantity": 1,
+        "unit_price_vnd": 290000
+      }
+    ],
+    "total_vnd": 290000
+  },
+  {
+    "order_id": "TC1003",
+    "customer_id": "CUS003",
+    "status": "processing",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU003",
+        "quantity": 1,
+        "unit_price_vnd": 450000
+      }
+    ],
+    "total_vnd": 450000
+  },
+  {
+    "order_id": "TC1004",
+    "customer_id": "CUS004",
+    "status": "cancelled",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU004",
+        "quantity": 1,
+        "unit_price_vnd": 390000
+      }
+    ],
+    "total_vnd": 390000
+  },
+  {
+    "order_id": "TC1005",
+    "customer_id": "CUS005",
+    "status": "delivered",
+    "placed_on": "2026-12-10",
+    "delivered_on": "2026-12-12",
+    "items": [
+      {
+        "product_id": "SKU005",
+        "quantity": 1,
+        "unit_price_vnd": 120000
+      }
+    ],
+    "total_vnd": 120000
+  },
+  {
+    "order_id": "TC1006",
+    "customer_id": "CUS001",
+    "status": "shipping",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU006",
+        "quantity": 1,
+        "unit_price_vnd": 250000
+      }
+    ],
+    "total_vnd": 250000
+  },
+  {
+    "order_id": "TC1007",
+    "customer_id": "CUS002",
+    "status": "processing",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU007",
+        "quantity": 1,
+        "unit_price_vnd": 690000
+      }
+    ],
+    "total_vnd": 690000
+  },
+  {
+    "order_id": "TC1008",
+    "customer_id": "CUS003",
+    "status": "cancelled",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU008",
+        "quantity": 1,
+        "unit_price_vnd": 1590000
+      }
+    ],
+    "total_vnd": 1590000
+  },
+  {
+    "order_id": "TC1009",
+    "customer_id": "CUS004",
+    "status": "delivered",
+    "placed_on": "2026-12-10",
+    "delivered_on": "2026-12-12",
+    "items": [
+      {
+        "product_id": "SKU009",
+        "quantity": 1,
+        "unit_price_vnd": 490000
+      }
+    ],
+    "total_vnd": 490000
+  },
+  {
+    "order_id": "TC1010",
+    "customer_id": "CUS005",
+    "status": "shipping",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU010",
+        "quantity": 1,
+        "unit_price_vnd": 90000
+      }
+    ],
+    "total_vnd": 90000
+  },
+  {
+    "order_id": "TC1011",
+    "customer_id": "CUS001",
+    "status": "processing",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU001",
+        "quantity": 1,
+        "unit_price_vnd": 590000
+      }
+    ],
+    "total_vnd": 590000
+  },
+  {
+    "order_id": "TC1012",
+    "customer_id": "CUS002",
+    "status": "cancelled",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU002",
+        "quantity": 1,
+        "unit_price_vnd": 290000
+      }
+    ],
+    "total_vnd": 290000
+  },
+  {
+    "order_id": "TC1013",
+    "customer_id": "CUS003",
+    "status": "delivered",
+    "placed_on": "2026-12-10",
+    "delivered_on": "2026-12-12",
+    "items": [
+      {
+        "product_id": "SKU003",
+        "quantity": 1,
+        "unit_price_vnd": 450000
+      }
+    ],
+    "total_vnd": 450000
+  },
+  {
+    "order_id": "TC1014",
+    "customer_id": "CUS004",
+    "status": "shipping",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU004",
+        "quantity": 1,
+        "unit_price_vnd": 390000
+      }
+    ],
+    "total_vnd": 390000
+  },
+  {
+    "order_id": "TC1015",
+    "customer_id": "CUS005",
+    "status": "processing",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU005",
+        "quantity": 1,
+        "unit_price_vnd": 120000
+      }
+    ],
+    "total_vnd": 120000
+  },
+  {
+    "order_id": "TC1016",
+    "customer_id": "CUS001",
+    "status": "cancelled",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU006",
+        "quantity": 1,
+        "unit_price_vnd": 250000
+      }
+    ],
+    "total_vnd": 250000
+  },
+  {
+    "order_id": "TC1017",
+    "customer_id": "CUS002",
+    "status": "delivered",
+    "placed_on": "2026-12-10",
+    "delivered_on": "2026-12-12",
+    "items": [
+      {
+        "product_id": "SKU007",
+        "quantity": 1,
+        "unit_price_vnd": 690000
+      }
+    ],
+    "total_vnd": 690000
+  },
+  {
+    "order_id": "TC1018",
+    "customer_id": "CUS003",
+    "status": "shipping",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU008",
+        "quantity": 1,
+        "unit_price_vnd": 1590000
+      }
+    ],
+    "total_vnd": 1590000
+  },
+  {
+    "order_id": "TC1019",
+    "customer_id": "CUS004",
+    "status": "processing",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU009",
+        "quantity": 1,
+        "unit_price_vnd": 490000
+      }
+    ],
+    "total_vnd": 490000
+  },
+  {
+    "order_id": "TC1020",
+    "customer_id": "CUS005",
+    "status": "cancelled",
+    "placed_on": "2026-12-10",
+    "delivered_on": null,
+    "items": [
+      {
+        "product_id": "SKU010",
+        "quantity": 1,
+        "unit_price_vnd": 90000
+      }
+    ],
+    "total_vnd": 90000
+  }
+]

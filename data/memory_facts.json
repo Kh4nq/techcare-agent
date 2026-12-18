@@ -1,0 +1,10 @@
+[
+  {
+    "customer_id": "CUS001",
+    "key": "preferred_connection",
+    "value": "USB-C",
+    "source": "synthetic seed fixture",
+    "source_session_id": "seed-session",
+    "updated_at": "2026-12-10T00:00:00Z"
+  }
+]

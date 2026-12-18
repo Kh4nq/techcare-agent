@@ -1,0 +1,22 @@
+[
+  {
+    "customer_id": "CUS001",
+    "phone": "0000000001"
+  },
+  {
+    "customer_id": "CUS002",
+    "phone": "0000000002"
+  },
+  {
+    "customer_id": "CUS003",
+    "phone": "0000000003"
+  },
+  {
+    "customer_id": "CUS004",
+    "phone": "0000000004"
+  },
+  {
+    "customer_id": "CUS005",
+    "phone": "0000000005"
+  }
+]

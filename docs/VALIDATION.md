@@ -1,0 +1,44 @@
+# Kiểm tra trước phát hành ngày 19/12/2026
+
+Phase 0.1 đã kiểm tra 82 file Git cho phép đưa vào repo. Bản sao sạch chỉ chứa các file này và môi trường Python 3.11.7 mới cài theo requirements.lock.txt trên Windows. Repo chưa có commit nên chưa thể clone thật.
+
+- pip check đạt. main.py check đọc được 20 đơn, 10 sản phẩm, 5 khách, 6 tài liệu, 10 ca eval và 8 câu golden mà không cần .env hoặc references.
+- Mỗi gói chạy riêng được một smoke test. Bộ scaffold có 39 test đạt ở repo gốc và bản sao sạch. Kiểm tra Git ignore chạy ở repo gốc vì bản sao không có .git.
+- Đối chiếu AST khớp 48 chữ ký trong bốn gói và 16 chữ ký Protocol. 32 model chung sinh schema được. Không có vòng import tĩnh giữa các module dự án. Không phát hiện mẫu khóa phổ biến trong file dự kiến phát hành.
+- Mock k=3 ghi 30 not_implemented, 30 trace và 30 file audit rỗng vì chưa gọi tool. Exit 1. Comparator từ chối dữ liệu chưa hoàn tất. Retrieval còn TODO, exit 2. Không gọi LLM. Chưa có số đo chất lượng.
+- Bằng chứng cục bộ nằm ở tmp/audit01-1797614382962/runs/mock/20261218T172507Z-ef338359/. Bộ cases đã thay đổi, không dùng run cũ làm baseline.
+
+## Lịch sử kiểm tra Phase 0
+
+
+Ngày kiểm: 2026-12-19 Asia/Saigon. Python default máy 3.14.0; venv dự án **3.11.7**, Git 2.51.0, gh 2.103.3. Git chỉ initialize trong techcare-agent/, branch main unborn, không commit/remote/push/PR/merge. Parent không .git.
+
+| Kiểm tra thực tế | Kết quả |
+|---|---|
+| Cài dependencies vào .venv | Thành công, không yêu cầu API key |
+| pip check | No broken requirements found |
+| pip install --dry-run -r requirements.lock.txt | Exit0, mọi dependency đã thỏa lock |
+| compileall source/tests | Exit0 |
+| python -m pytest -q | **31 passed in 1.48s**; scaffold only |
+| main.py check | Exit0; 5 customers,20 orders,10 products,6 policies,1 memory seed,10 eval cases,8 golden |
+| Imports/structured schemas/offline/env parsing | Tests pass, SecretStr repr được kiểm |
+| Ownership/task paths/mandatory owners | Tests pass, không source feature thiếu owner hoặc file gói thiếu |
+| UTF-8 docs/policies/fixture | Tests pass; lỗi PowerShell ASCII khi generate đã sửa, thêm regression check |
+| Git ignore probes | .env/nested env/venv/references/private-key filenames/DB/raw runs bị ignore; .env.example/seed/lock/runs README được giữ |
+| Credential pattern scan trên file có thể publish | Không match các mẫu key/private-key phổ biến; không là bảo đảm scanner bao phủ mọi secret tương lai |
+| Mock evaluation plumbing k=3 | Exit1 đúng thiết kế, **30 not_implemented**, feature_metrics=null, provider_calls=0 |
+| Real mode thiếu config | Exit2 invalid_input, không gọi API |
+| Source-only copy không references/venv | main.py check exit0; **31 tests pass in 1.20s**, dùng dependency venv gốc |
+| Toàn bộ shared Pydantic schemas | **32 models** sinh JSON schema thành công |
+
+## Bằng chứng eval plumbing cục bộ
+
+Run cuối sau sửa UTF-8: `runs/mock/20261218T171200Z-6a11f9fd/` (timestamp UTC, tương ứng 2026-12-19 Asia/Saigon). Có manifest.json/summary.json/results.jsonl + 30 trace và 30 audit JSONL. Audit rỗng vì chưa có tool chạy, không giả là audit feature đã đạt. Các run Phase0 trước giữ nguyên, không dùng làm baseline hoặc so sánh chất lượng.
+
+Không có real evaluation, Recall@3, pass^k, before/after measured result hoặc video. Provider adapter và positive refund path chưa implement. Tests chứng minh fail-closed deny/pause/reject scaffold; **không chứng minh 8 tính năng hoàn tất**.
+
+## Phạm vi và giới hạn
+
+Module/chức năng nghiệp vụ còn TODO có owner; full feature implementation là Phase1 sau leader duyệt. Source-copy kiểm không phụ thuộc references, không thay clone thật vì repo chưa commit theo hạn chế. Dùng dependency venv hiện có; không khẳng định đã cài trên máy khác/OS khác. Review sanitizer và bộ runs trước commit vẫn là việc leader phải làm khi sản phẩm hoàn thiện.
+
+Báo cáo source-copy local: `tmp/source-copy-validation.json`, copy tại `tmp/handoff-check-355804d2/`, 81 files vào thời điểm kiểm. tmp/ bị ignore, không phát hành. Checkpoint được phép đặt: **PHASE-0-SCAFFOLD-READY-FOR-REVIEW**.

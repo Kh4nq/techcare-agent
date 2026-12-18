@@ -1,0 +1,10 @@
+[project]
+name = "techcare-agent"
+version = "0.0.0"
+description = "Contract-first Helpdesk Agent scaffold"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

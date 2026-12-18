@@ -23,6 +23,7 @@ F01 0,75; phần orchestration F02; F05 eval phối hợp; Eval 2,0; README/vide
 - `eval/verifiers.py`
 - `eval/cases.json`
 - `tests/test_m01_core.py`
+- `tests/test_m01_eval.py`
 - `tests/test_scaffold.py`
 - `tests/test_workflow_scaffold.py`
 - `common/__init__.py`
@@ -172,6 +173,20 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
 
 ## 15. Progress và handoff
 
-- Chưa triển khai nghiệp vụ.
-- Nhánh và thay đổi chính đang chờ cập nhật.
-- Lệnh smoke test, kết quả và phần còn thiếu đang chờ cập nhật.
+- Checkpoint hiện tại M01-APPROVED-FOR-PUBLICATION. Leader đã duyệt independent audit M01-AUDITED-READY-TO-PUBLISH và cho phép commit, push nhánh cùng mở PR vào main.
+- Independent audit trên working tree feat/m01-agent-core, base origin/main 5c40b1c. Publication theo phê duyệt của leader, chờ review/tích hợp qua PR. Không merge trong bước publication.
+- Ban đầu chạy độc lập đạt 14 targeted và 52 full tests.
+- Sửa lỗi mức cao về budget không tính classify retry, taint phụ thuộc marker, thiếu guard trước gateway, tự duyệt trong real eval và oracle dùng dữ kiện mặc định khi thiếu evidence.
+- Siết tool-call pairing, chặn câu trả lời nghiệp vụ chưa có successful tool evidence, kiểm customer scope, che secret trong claims/CLI/evidence và bắt lỗi khởi tạo client an toàn.
+- Comparator kiểm thêm model/corpus/golden/lock/seed/clock. Dirty revision hash tính nội dung diff. Mỗi turn có run_id riêng. Giữ artifacts khi trial lỗi.
+- Sau sửa có 20 targeted và 58 full tests. Khi publication, tách tests thành test_m01_core.py (16 tests) và test_m01_eval.py (4 tests), giữ nguyên tổng 20 targeted. Mock eval thực tế ghi 30 not_implemented, feature_metrics=null, exit 1 vì M02–M04 còn stub. Không gọi real API.
+- Harness in-memory chỉ đạt 24/30 vì dùng lại object để reopen memory/workflow. Không dùng kết quả đó để chứng minh persistence hoặc chất lượng.
+- Shared schemas/ports và module M02–M04 không thay đổi.
+
+### Kiểm tra khi tích hợp SQLite
+
+M01 cần đối chiếu bảng orders, inventory, tickets, refund_ledger và cột order_id/product_id/customer_id/total_vnd/amount_vnd/transaction_id. Memory snapshot hỗ trợ memory_facts/facts/memories cùng key/value/source/source_session_id/updated_at. Thiếu schema trả not_implemented, không suy empty state là thành công.
+
+M04 cần lưu checkpoints.sqlite và công bố thread_id tương ứng workflow_id cho runner đọc lại. Cần xác minh pause thực trước ledger write, approval record được consume một lần, reject không đổi orders, replay không double refund và reopen bằng process mới. Stub và in-memory harness chưa chứng minh được các điều này.
+
+Staff CLI là trusted local adapter, M04 kiểm request/thread/decision. Real eval yêu cầu input người thật. Keyword detection chỉ hỗ trợ định tuyến, quyền tool do code guard và workflow chặn độc lập. Model/endpoint thật và eval cuối vẫn pending.

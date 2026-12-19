@@ -38,4 +38,7 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 - [ ] Kết quả đã duyệt trong runs/, README khớp đúng artifact.
 - [ ] Video <=3 phút đủ 4 cảnh; tên/MSSV/link repo/video đầy đủ.
 - [ ] Leader duyệt commit/publish/merge; thành viên không merge thẳng main.
-\nPhase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidence real eval, controlled before/after, README cuối và video trước nghiệm thu. Không cộng điểm nâng cao khi chưa triển khai.\n
+
+Phase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidence real eval, controlled before/after, README cuối và video trước nghiệm thu. Không cộng điểm nâng cao khi chưa triển khai.
+
+Real validation sau merge: smoke 1 call đạt; official eval dừng sau 15 trials (9 đạt, 6 lỗi), chưa có kết luận 30 trials hoặc real injection. c03/c04 đã có offline fixes/tests; c06 sai intent vẫn cần real validation lại. Approval STAFF001 và một ledger effect ghi riêng, không cộng vào trial đạt. Chi tiết và artifact trong STATUS.md.

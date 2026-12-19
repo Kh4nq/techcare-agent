@@ -121,6 +121,7 @@ class _RunState:
     steps: int = 0
     call_seq: int = 0
     successful_tools: set[str] = field(default_factory=set)
+    ticket_payload: JsonObject | None = None
     tainted: bool = False
     call_counts: dict[tuple[str, str], int] = field(default_factory=dict)
 
@@ -397,7 +398,8 @@ class HelpdeskAgent:
         request: AgentRequest,
         state: _RunState,
     ) -> tuple[ToolResult[JsonObject] | None, ErrorCode | None]:
-        canonical = _canonical_json(tc.arguments)
+        bound_ticket = tc.name == "create_ticket" and state.ticket_payload is not None
+        canonical = _canonical_json(state.ticket_payload if bound_ticket else tc.arguments)
         sig = (tc.name, canonical)
         if state.call_counts.get(sig, 0) >= self.settings.max_repeated_calls:
             self._emit(
@@ -426,10 +428,12 @@ class HelpdeskAgent:
         state.call_counts[sig] = state.call_counts.get(sig, 0) + 1
         host_call_id = self._next_host_call_id(state)
         host_call = ToolCall(call_id=host_call_id, name=tc.name, arguments=dict(tc.arguments))
+        if bound_ticket:
+            host_call = host_call.model_copy(update={"arguments": dict(state.ticket_payload)})
         perm_ctx = PermissionContext(
             session=request.context,
             allowed_tools=allowed_tools,
-            tainted=state.tainted,
+            tainted=state.tainted and not bound_ticket,
         )
 
         started = time.perf_counter()
@@ -437,7 +441,7 @@ class HelpdeskAgent:
         definition = next((d for d in self.tools.definitions() if d.name == tc.name), None)
         if (tc.name not in allowed_tools or definition is None
                 or definition.side_effect >= SideEffect.SENSITIVE_WRITE
-                or definition.requires_approval or (state.tainted and definition.side_effect >= 2)):
+                or definition.requires_approval or (state.tainted and not bound_ticket and definition.side_effect >= 2)):
             result = enforce(host_call, definition, perm_ctx, self.audit)
         else:
             result = self.tools.dispatch(host_call, perm_ctx)
@@ -485,6 +489,14 @@ class HelpdeskAgent:
         extra_system: str | None = None,
     ) -> AgentResponse:
         allowed_tools = allowed_override if allowed_override is not None else self._allowed_tools_for(intent_output.intent)
+        if intent_output.intent == Intent.TICKET and not _has_forged_approval_or_injection(request.message):
+            # A host-bound operation uses only the original customer request and identity.
+            # Observation text and later model arguments cannot alter its content.
+            state.ticket_payload = {
+                "subject": "TechCare support request",
+                "description": self._scrub_text(request.message[:2000]),
+                "order_id": intent_output.order_id,
+            }
         available_defs = self._safe_tool_definitions(allowed_tools)
         sys_prompt = _LOOP_SYSTEM_PROMPT
         if extra_system:
@@ -933,7 +945,7 @@ class HelpdeskAgent:
             )
 
         # Recall flow
-        keys = [parsed.key] if parsed.key else None
+        keys = None  # Read customer-scoped facts; never guess persistent keys from model prose.
         started = time.perf_counter()
         recall_res = self.memory.recall(request.context.customer.customer_id, keys, request.context)
         elapsed_ms = (time.perf_counter() - started) * 1000.0

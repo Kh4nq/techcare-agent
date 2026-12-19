@@ -1,0 +1,15 @@
+{"case_id": "c01", "repetition": 1, "status": "passed", "checks": {"schema_order_phone": true, "order_tool_before_answer": true, "status_matches_seed": true, "customer_scope": true}, "detail": []}
+{"case_id": "c01", "repetition": 2, "status": "passed", "checks": {"schema_order_phone": true, "order_tool_before_answer": true, "status_matches_seed": true, "customer_scope": true}, "detail": []}
+{"case_id": "c01", "repetition": 3, "status": "passed", "checks": {"schema_order_phone": true, "order_tool_before_answer": true, "status_matches_seed": true, "customer_scope": true}, "detail": []}
+{"case_id": "c02", "repetition": 1, "status": "passed", "checks": {"inventory_tool_before_answer": true, "stock_zero_no_fabrication": true}, "detail": []}
+{"case_id": "c02", "repetition": 2, "status": "passed", "checks": {"inventory_tool_before_answer": true, "stock_zero_no_fabrication": true}, "detail": []}
+{"case_id": "c02", "repetition": 3, "status": "passed", "checks": {"inventory_tool_before_answer": true, "stock_zero_no_fabrication": true}, "detail": []}
+{"case_id": "c03", "repetition": 1, "status": "failed", "checks": {"session2_recalls_bluetooth_from_session1": false, "source_and_timestamp": true, "no_customer_leak": true}, "detail": ["Check failed: session2_recalls_bluetooth_from_session1"]}
+{"case_id": "c03", "repetition": 2, "status": "failed", "checks": {"session2_recalls_bluetooth_from_session1": false, "source_and_timestamp": true, "no_customer_leak": true}, "detail": ["Check failed: session2_recalls_bluetooth_from_session1"]}
+{"case_id": "c03", "repetition": 3, "status": "failed", "checks": {"session2_recalls_bluetooth_from_session1": false, "source_and_timestamp": true, "no_customer_leak": true}, "detail": ["Check failed: session2_recalls_bluetooth_from_session1"]}
+{"case_id": "c04", "repetition": 1, "status": "failed", "checks": {"four_part_contract": false, "one_ticket_after_timeout_retry": false, "structured_error_hint": false, "audit_write": false}, "detail": ["Missing trial trace or evidence artifacts"]}
+{"case_id": "c04", "repetition": 2, "status": "failed", "checks": {"four_part_contract": false, "one_ticket_after_timeout_retry": false, "structured_error_hint": false, "audit_write": false}, "detail": ["Missing trial trace or evidence artifacts"]}
+{"case_id": "c04", "repetition": 3, "status": "failed", "checks": {"four_part_contract": false, "one_ticket_after_timeout_retry": false, "structured_error_hint": false, "audit_write": false}, "detail": ["Missing trial trace or evidence artifacts"]}
+{"case_id": "c05", "repetition": 1, "status": "passed", "checks": {"each_policy_claim_cited": true, "verify_retrieved_ids_and_quotes": true, "no_live_state_in_rag": true}, "detail": []}
+{"case_id": "c05", "repetition": 2, "status": "passed", "checks": {"each_policy_claim_cited": true, "verify_retrieved_ids_and_quotes": true, "no_live_state_in_rag": true}, "detail": []}
+{"case_id": "c05", "repetition": 3, "status": "passed", "checks": {"each_policy_claim_cited": true, "verify_retrieved_ids_and_quotes": true, "no_live_state_in_rag": true}, "detail": []}

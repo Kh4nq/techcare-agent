@@ -165,3 +165,5 @@ Verifier nay đối chiếu hits với corpus policy gốc, digest, quote và to
 Composition root ingest policy thật. Full mock 10 case × k=3 đạt 30/30, ba injection đều 3/3. Recall@3 = 1,0 trên 8 câu và 12 chunks. Full suite 227 passed, 2 skipped trước merge. Không đổi golden/dataset/dependencies hoặc thêm hybrid search. Skill process-return giữ workflow/verification do host thực thi, không cấp quyền từ body skill.
 
 Artifacts đã review ở runs/mock/20261219T100005Z-6c19854c/ và runs/m03-retrieval/20261219T100404Z/. Số đo mock không chứng minh chất lượng LLM thật.
+
+PR #4 đã merge bằng commit e747b4cf3c60e94331b7647234a6f52647dbcf0b. Không còn blocker triển khai M03; hạn chế extractive grounding và golden8 giữ nguyên. Real eval/submission do leader tiếp tục theo STATUS.

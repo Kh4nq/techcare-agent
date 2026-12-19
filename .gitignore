@@ -47,3 +47,15 @@ runs/mock/*
 runs/m03-retrieval/*
 !runs/m03-retrieval/20261219T100404Z/
 !runs/m03-retrieval/20261219T100404Z/**
+!runs/mock/20261219T101347Z-96040276/
+!runs/mock/20261219T101347Z-96040276/**
+
+!runs/real/
+runs/real/*
+!runs/real/20261219T100332Z-747c28e9/
+!runs/real/20261219T100332Z-747c28e9/**
+
+!runs/real-smoke/
+runs/real-smoke/*
+!runs/real-smoke/20261219T100303Z/
+!runs/real-smoke/20261219T100303Z/**

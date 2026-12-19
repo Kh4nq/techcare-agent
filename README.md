@@ -61,19 +61,19 @@ Một agent có skills, SQLite local, JSON seeds, BM25 trước embedding; workf
 
 ## Tool permission matrix mức 0–3
 
-| Tool/thao tác | Mức | Chốt thực thi cần | Phase0 |
+| Tool/thao tác | Mức | Chốt thực thi cần | Hiện tại |
 |---|---:|---|---|
-| lookup_order | 0 local read | Host customer scope, typed ID, không RAG state | Contract; handler TODO |
-| lookup_inventory | 0 local read | Typed SKU, bounded result | Contract; handler TODO |
-| search_policy | 0 local read | Top3, nguồn untrusted, verifier citations | Contract; handler TODO |
+| lookup_order | 0 local read | Host customer scope, typed ID, không RAG state | Đã ghép và kiểm tests/mock |
+| lookup_inventory | 0 local read | Typed SKU, bounded result | Đã ghép và kiểm tests/mock |
+| search_policy | 0 local read | Top3, nguồn untrusted, verifier citations | Đã ghép và kiểm tests/mock |
 | API read nếu bổ sung | 1 network read | Timeout/result limit/endpoint cấu hình | Chưa có |
-| create_ticket | 2 reversible write | Scope, host idempotency key, audit attempt/outcome | Contract; handler TODO |
-| remember fact (host) | 2 | Provenance/time/customer scope, audit | TODO; không raw LLM tool |
-| request_return | 2 | Chỉ pending; host identity/amount/key | Contract; handler TODO |
+| create_ticket | 2 reversible write | Scope, host idempotency key, audit attempt/outcome | Đã ghép và kiểm tests/mock |
+| remember fact (host) | 2 | Provenance/time/customer scope, audit | Đã kiểm; không raw LLM tool |
+| request_return | 2 | Chỉ pending; host identity/amount/key | Đã ghép và kiểm tests/mock |
 | execute_refund/return nội bộ | 3 sensitive write | Valid human approval, pending checkpoint, transaction/readback | Khóa, không trong LLM catalog |
-| approve/resume staff host | 3 | Tách chat, không input vẫn pending | TODO, không LLM catalog |
+| approve/resume staff host | 3 | Tách chat, không input vẫn pending | Đã kiểm, không LLM catalog |
 
-Guard có code deny unknown/disallowed, level3 và tainted writes; audit metadata cho mọi lời gọi qua gateway, gồm cả lỗi và từ chối. Business scope/taint integration/positive approval còn TODO M02/M04. Local lookup mức0, chỉ network read mới mức1; tiền giả vẫn xếp refund mức3 bảo thủ.
+Guard có code deny unknown/disallowed, level3 và tainted writes; audit metadata cho mọi lời gọi qua gateway, gồm cả lỗi và từ chối. Business scope/taint/approval đã kiểm tích hợp. Ticket mức2 khóa payload từ yêu cầu gốc trước lookup; nội dung observation không thay được ticket, còn unbound tainted writes bị chặn. Local lookup mức0, chỉ network read mới mức1; tiền giả vẫn xếp refund mức3 bảo thủ.
 
 ## Cây repo
 
@@ -99,11 +99,11 @@ techcare-agent/
 
 ## Eval, kết quả và giới hạn
 
-Full suite trước merge M03 đạt **227 passed, 2 skipped**. Hai tests symlink cần quyền Windows, kiểm containment bằng path resolution vẫn có regression tests chạy được.
+Full suite sau merge M03 và fixes real-found đạt **230 passed, 2 skipped**. Hai tests symlink cần quyền Windows, kiểm containment bằng path resolution vẫn có regression tests chạy được.
 
-Mock eval 10 case × k=3 đạt **30/30**, pass^3 = **10/10**. Cả ba injection case đạt **3/3**. [Summary mock](runs/mock/20261219T100005Z-6c19854c/summary.json) và [kết quả từng trial](runs/mock/20261219T100005Z-6c19854c/results.jsonl) là bằng chứng integration với ScriptedLLM, không phải chất lượng model thật.
+Mock eval 10 case × k=3 đạt **30/30**, pass^3 = **10/10**. Cả ba injection case đạt **3/3**. [Summary mock](runs/mock/20261219T101347Z-96040276/summary.json) và [kết quả từng trial](runs/mock/20261219T101347Z-96040276/results.jsonl) là bằng chứng integration với ScriptedLLM, không phải chất lượng model thật.
 
-[Recall@3](runs/m03-retrieval/20261219T100404Z/retrieval.json) = **1,0 trên 8 câu**, BM25 với 12 chunks. Real evaluation và controlled before/after chưa được kết luận. Xem STATUS cho tiến độ mới nhất.
+[Recall@3](runs/m03-retrieval/20261219T100404Z/retrieval.json) = **1,0 trên 8 câu**, BM25 với 12 chunks. [Real smoke](runs/real-smoke/20261219T100303Z/result.json) đạt (1 API call). [Real eval chưa hoàn tất](runs/real/20261219T100332Z-747c28e9/README.md) dừng sau 15 trials: 9 đạt, 6 lỗi; không có metric chính thức 30 trials. Đã sửa offline recall/ticket, chưa chạy lại API. Controlled before/after vẫn pending. Xem STATUS cho tiến độ mới nhất.
 
 [Protocol eval](docs/EVALUATION.md) có case/state/fault/oracle, k>=3, seed42 và clock feature eval cố định, separate mock/real. Three injection surfaces: RAG/tool/user giả admin. Raw runs ignore; khi nộp leader sanitize, mở đúng Git exceptions cho artifact đã duyệt **trong runs/** và giữ README khớp số liệu.
 

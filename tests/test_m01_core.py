@@ -596,11 +596,11 @@ def test_bootstrap_and_cli_commands(tmp_path, capsys):
     assert cli_main._run_cli(["chat", "--customer", "CUS001", "--message", "Tra đơn TC1001", "--script", str(script_file)]) == 2
     assert "TODO-M02-DISPATCH" in capsys.readouterr().out
 
-    # Staff CLI without workflow_id or without M04 implementation never fakes approval (exit 2)
+    # Staff CLI requires interactive confirmation and cannot accept a serialized flag.
     assert cli_main._run_cli(["staff"]) == 2
     _ = capsys.readouterr()
     assert cli_main._run_cli(["staff", "--workflow-id", "wf-1", "--request-id", "req-1", "--decision", "approve"]) == 2
-    assert "TODO-M04-TRUSTED-RESUME" in capsys.readouterr().out
+    assert "Interactive staff input" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------------------

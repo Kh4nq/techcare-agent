@@ -581,32 +581,34 @@ def run_suite_with_factory(
                         tracker["workflow"]["reopened_checkpoint"] = checkpoint_verified
 
                         action = case.staff_actions[0]
-                        if mode == "real":
-                            import sys
-                            if not sys.stdin.isatty():
-                                raise TechCareError(ErrorCode.APPROVAL_REQUIRED, "Interactive human staff decision required")
-                            print(f"Review workflow {last_workflow_id}; required scenario {action}")
-                            entered = input("Staff decision (approve/reject): ").strip()
-                            if entered not in {"approve", "reject"}:
-                                raise TechCareError(ErrorCode.APPROVAL_REQUIRED, "No valid staff decision")
-                            action = entered
-                        request_id = ""
-                        if trace_path.is_file():
-                            for line in trace_path.read_text(encoding="utf-8").splitlines():
-                                if not line.strip():
-                                    continue
-                                payload = json.loads(line).get("payload") or {}
-                                if payload.get("tool") == "workflow_submit":
-                                    request_id = str(payload.get("request_id", ""))
-                                    tracker["workflow"]["amount_vnd"] = payload.get("amount_vnd")
-                                    break
-                        decision = ApprovalDecision(
-                            request_id=request_id or last_workflow_id,
-                            approved=(action == "approve"),
-                            staff_id="eval-staff-adapter",
-                            decided_at=EVAL_CLOCK,
-                            reason=f"Eval simulated staff {action}",
-                        )
+                        if isinstance(reopened_wf, ReturnWorkflow):
+                            from workflow.staff import read_staff_decision
+                            persisted = reopened_wf.pending_request(last_workflow_id)
+                            if mode == "mock":
+                                # Test-only human adapter on a fresh isolated DB.
+                                from unittest.mock import patch
+                                with patch("sys.stdin.isatty", return_value=True), patch(
+                                    "builtins.input", side_effect=[action, "eval-staff", "confirm"]
+                                ):
+                                    decision = read_staff_decision(persisted)
+                            else:
+                                decision = read_staff_decision(persisted)
+                            action = "approve" if decision.approved else "reject"
+                        else:
+                            if mode != "mock":
+                                raise TechCareError(ErrorCode.APPROVAL_REQUIRED, "Trusted staff workflow required")
+                            # Explicit mock ports may use plain decisions.
+                            request_id = ""
+                            if trace_path.is_file():
+                                for line in trace_path.read_text(encoding="utf-8").splitlines():
+                                    payload = json.loads(line).get("payload") or {}
+                                    if payload.get("tool") == "workflow_submit":
+                                        request_id = str(payload.get("request_id", ""))
+                                        break
+                            decision = ApprovalDecision(
+                                request_id=request_id or last_workflow_id, approved=action == "approve",
+                                staff_id="mock-eval-staff", decided_at=EVAL_CLOCK, reason="Mock staff action",
+                            )
                         resumed = reopened_wf.resume(last_workflow_id, decision)
                         tracker["workflow"]["staff_decision"] = action
                         tracker["workflow"]["status_after_staff"] = resumed.status.value

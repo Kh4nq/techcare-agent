@@ -190,3 +190,10 @@ M01 cần đối chiếu bảng orders, inventory, tickets, refund_ledger và c�
 M04 cần lưu checkpoints.sqlite và công bố thread_id tương ứng workflow_id cho runner đọc lại. Cần xác minh pause thực trước ledger write, approval record được consume một lần, reject không đổi orders, replay không double refund và reopen bằng process mới. Stub và in-memory harness chưa chứng minh được các điều này.
 
 Staff CLI là trusted local adapter, M04 kiểm request/thread/decision. Real eval yêu cầu input người thật. Keyword detection chỉ hỗ trợ định tuyến, quyền tool do code guard và workflow chặn độc lập. Model/endpoint thật và eval cuối vẫn pending.
+
+
+### Phase 3.1 M01 + M04
+
+CLI staff lấy request persisted từ workflow và chỉ cấp quyết định qua read_staff_decision. Runner mock mô phỏng nhân viên trên DB trial cách ly, real runner yêu cầu terminal thật. Test forged approval kiểm Forbidden và không executed thay vì NotImplementedError của scaffold cũ.
+
+Đã đối chiếu refund_ledger (transaction_id/workflow_id/customer_id/order_id/amount_vnd/kind), checkpoint mapping và replay. Tests approve/reject qua process mới đạt. M02/M03 còn mock trong integration, chưa nghiệm thu memory/order database schema cuối hoặc RAG/Recall@3. Full suite trước merge đạt 132 tests.

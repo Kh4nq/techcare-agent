@@ -121,6 +121,11 @@ def compose_runtime(
     else:
         resolved_llm = _UnscriptedMockLLM()
 
+    if business is None:
+        resolved_business.initialize()
+    if memory is None:
+        resolved_memory.initialize()
+
     agent = HelpdeskAgent(
         settings,
         llm=resolved_llm,

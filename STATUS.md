@@ -92,3 +92,5 @@ README/rubric đã cập nhật evidence; phần tên/MSSV/link nộp và video 
 - README đã thay onboarding bằng setup/reproduction/submission. Traces/audit/evidence/dirty-doc diff được giữ; runtime DB/.env/references/venv không publish. Mọi artifact Phase3 giữ nguyên.
 
 **Không đặt FINAL-EVAL-READY.** Muốn tiếp tục cần leader duyệt một lượt focused inj01 sau chẩn đoán/fix; không tự gọi thêm API. Kiểm coverage retrieval và hành vi abstain dưới injected context, giữ nguyên oracle/cases, sau đó fresh official10x3 và actual staff decisions nếu preflight ổn. Nếu yêu cầu full-system before/after thì cần hai full matched arms mới; focused comparison hiện tại không thay thế kết luận đó. F09/F10 tiếp tục deferred, video do nhóm video phụ trách.
+
+Publication: draft PR #6 https://github.com/Kh4nq/techcare-agent/pull/6, branch eval/phase4-real-regression. Đã publish source/evidence được review; không merge, main vẫn5b71ef3.353 staged blobs được scan không match configured credential/token/private-key patterns;345 selected artifact files không có email/phone flags. PR giữ draft vì real inj01 blocker; FINAL-EVAL-READY chưa đặt.

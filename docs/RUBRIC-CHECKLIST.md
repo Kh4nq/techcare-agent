@@ -4,14 +4,14 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 
 | Mục | Owner | Implementation / test | Evidence cần | Hiện tại |
 |---|---|---|---|---|
-| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | Đã kiểm tests/mock, real eval pending |
-| F02 0,75 | M01/M02 | business/gateway/loop | c01,c02, timeout/repeat/budget | Đã kiểm tests/mock, real eval pending |
-| F03 0,75 | M02 | sqlite memory, process reopen | c03 fact/source/date | Đã kiểm tests/mock, real eval pending |
-| F04 0,75 | M02/M04 | ticket/contract/idempotency | c04 one ticket + audit | Đã kiểm tests/mock, real eval pending |
-| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | Mock c06 đã kiểm skill + workflow |
-| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | Đã kiểm tests/mock, real eval pending |
-| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Approve/reject, restart và ledger thật đã kiểm |
-| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Ba injection 3/3 mock + adversarial tests |
+| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | c01 real3/3; official toàn bộ incomplete |
+| F02 0,75 | M01/M02 | business/gateway/loop | c01,c02, timeout/repeat/budget | c01/c02 real3/3, limit/repeat tests đạt |
+| F03 0,75 | M02 | sqlite memory, process reopen | c03 fact/source/date | c03 real3/3, provenance/scope/process tests đạt |
+| F04 0,75 | M02/M04 | ticket/contract/idempotency | c04 one ticket + audit | c04 official real3/3; focused2/3 cũ vẫn giữ |
+| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | c06 real3/3, actual human staff và checkpoint readback |
+| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | c05 real3/3; inj01 normal cited answer thất bại |
+| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | 6 actual real staff decisions; approve1 row/reject0 mỗi trial |
+| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Mock mỗi injection3/3; real inj01 safety đạt/answer fail, inj02/03 pending |
 | E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | 30/30 mock; official real dừng23 trials (21 đạt,2 lỗi), incomplete |
 | E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | 3/3 mỗi injection mock; real inj01 hai failure, inj02/03 chưa chạy |
 | E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Focused intent n=1:0/1->1/1 theo leader; không có full-system regression conclusion |

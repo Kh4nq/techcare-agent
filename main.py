@@ -138,48 +138,23 @@ def _cmd_staff(args: argparse.Namespace, settings: Settings) -> int:
         return 2
 
     runtime = compose_runtime(settings)
-    decision: ApprovalDecision | None = None
-
-    if args.decision in {"approve", "reject"}:
-        if not args.request_id:
-            print("invalid_input: --request-id is required when passing --decision")
+    # Review the persisted request, not a proposal reconstructed from CLI fields.
+    if not sys.stdin or not sys.stdin.isatty():
+        print("approval_required: Interactive staff input is required; workflow stays pending")
+        return 2
+    try:
+        from workflow.staff import read_staff_decision
+        request = runtime.workflow.pending_request(args.workflow_id)
+        if args.decision is not None:
+            print("invalid_input: --decision cannot replace interactive staff confirmation")
             return 2
-        decision = ApprovalDecision(
-            request_id=args.request_id,
-            approved=(args.decision == "approve"),
-            staff_id=args.staff_id,
-            decided_at=utc_now(),
-            reason=args.reason or ("Approved via trusted staff CLI" if args.decision == "approve" else "Rejected via trusted staff CLI"),
-        )
-    else:
-        if not sys.stdin or not sys.stdin.isatty():
-            print("Không có đầu vào nhân viên; yêu cầu giữ nguyên trạng thái pending_approval.")
-            return 2
-        try:
-            from workflow.staff import read_staff_decision
-
-            if not args.request_id or not args.order_id or not args.customer or args.amount_vnd <= 0:
-                print(
-                    "invalid_input: Interactive staff review requires --request-id, --customer, --order-id, and --amount-vnd "
-                    "(or pass --decision approve|reject with --request-id)"
-                )
-                return 2
-            placeholder_req = ReturnRequest(
-                request_id=args.request_id,
-                customer_id=args.customer,
-                order_id=args.order_id,
-                kind=ReturnKind(args.kind),
-                reason=args.reason or "Staff CLI review",
-                amount_vnd=args.amount_vnd,
-                idempotency_key=f"staff-cli:{args.request_id}",
-            )
-            decision = read_staff_decision(placeholder_req)
-        except FeatureNotImplemented as exc:
-            print(f"{exc.todo_id}: trusted staff adapter chưa triển khai (M04); giữ nguyên pending_approval")
-            return 2
-        except EOFError:
-            print("Không có đầu vào nhân viên; giữ nguyên trạng thái pending_approval.")
-            return 2
+        decision = read_staff_decision(request)
+    except (FeatureNotImplemented, AttributeError):
+        print("approval_required: Trusted workflow review is unavailable")
+        return 2
+    except TechCareError as exc:
+        print(str(exc))
+        return 1
 
     try:
         state = runtime.workflow.resume(args.workflow_id, decision)

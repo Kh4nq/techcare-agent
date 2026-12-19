@@ -2,7 +2,7 @@
 
 - Ngày: 2026-12-19 (Asia/Saigon).
 - Phase4.4 — PR6 đã merge, main đồng bộ và hậu kiểm đạt.
-- Checkpoint hiện tại **FINAL-EVAL-READY** (official30/30 và post-merge tests đạt; final video/submission paperwork do leader chốt).
+- Checkpoint hiện tại **SUBMISSION-READY** (FINAL-EVAL-READY và FINAL-VIDEO-READY đã đối chiếu; leader còn gửi link/kiểm quyền người chấm).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
 - Local main đã đồng bộ và qua hậu kiểm.
@@ -136,3 +136,13 @@ Gate pre-merge đạt; được leader cho phép merge PR6 bằng merge commit, 
 PR6 merge b373a02dbc02ab8b582537652e00e2558ad3a3d4; main đồng bộ. Post-merge **262 passed,2 skipped in56.12s**, main.py check đạt/provider_calls0. Hai skip do symlink privilege Windows, containment tests độc lập vẫn chạy. Không thêm API suite hoặc business code changes; final checkpoint commit chỉ cập nhật docs/review metadata.
 
 Official fresh30/30, mỗi case/injection3/3, pass^3=10/10,78/100 SDK calls, unused cap22; provider balance không biết. Historical partials/probes giữ riêng. Comparison n=1 không full regression proof; corpus nhỏ, extractive verifier và trusted local staff CLI vẫn là giới hạn. F09/F10 deferred; leader/nhóm demo chốt tên/MSSV/video/quyền đọc theo SUBMISSION. Demo worktree không thay đổi.
+
+## SUBMISSION-READY — final preparation
+
+Thông tin4 thành viên/MSSV và YouTube hkczkBeLdKs đã điền vào README/SUBMISSION. Đã đọc lại assignment PDF3 trang. PR7 merge71b42104c4f2eebaa14e952cfa6d21f8854d5207, giữ author commitacb85fc; review fixf56d92d chỉ guard reset demo và portability docs/config. Production code/dependencies/official cases/oracles/golden không đổi; reuse262 passed/2 skipped, không full tests/eval rerun.
+
+Existing video validation159.95s,1080p30 H.264/AAC,NamMinh,full_decode_ok; capture real7 calls. Read-only DB check cùng workflow803f6d58-e421-4851-9666-151197406d97 có đúng1 refund row,transaction1bf37c0e-3a72-4fc3-8b2f-b489ea9e7f0d. Scene4 zero writes/zero audit events đúng host boundary. Không regenerate/media/TTS/LLM calls.
+
+Official metrics giữ30/30,pass³10/10,Recall1,00/golden8,injection9/9,78 SDK. Before/after n=1 có giới hạn, không full regression proof. F09/F10 deferred. Không đổi visibility/quyền; leader gửi2 links theo kênh lớp và kiểm quyền đọc/xem. Web tool không mở đượcYouTube nên không tuyên bố independently watched online.
+
+Final checks: internal documentation links0 broken; pip check passed; changed-file credential scan0 findings; tracked artifact inventory0 forbidden files;5 ignore probes passed. main.py check passed/provider_calls0; demo reset containment5 offline checks passed. No additional real/mock evaluation, full-suite rerun, TTS or rendering.

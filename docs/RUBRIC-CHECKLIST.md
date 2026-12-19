@@ -15,29 +15,29 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 | E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | Fresh official real30/30,k3;78 SDK calls; mock evidence riêng |
 | E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | Ba real injection case mỗi ca3/3, no-business-write checks đạt |
 | E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Focused intent n=1:0/1->1/1 theo leader; không có full-system regression conclusion |
-| README/video 1,0 | M01/all | README, DEMO | fresh clone + <=3min video đủ 4 cảnh | Docs; video pending |
+| README/video 1,0 | M01/all | README, DEMO | fresh clone + <=3min video đủ 4 cảnh | README và video159,95s đã có;4 thành viên/MSSV đủ |
 | A09 0,5 | M02/M01 | optional MCP | actual transport call trace | Deferred |
 | A10 0,5 | M04/M01/M03 | optional Reviewer/handoff | wrong policy blocked, staff handoff | Deferred |
 | D01/D02 | M02/M03 | fixtures/validator | 20 orders,10 products,6 docs | Scaffold validated |
 | D03/D04 | M02/M03/M04 | policy-only RAG, fake ledger | ingestion/no-network tests | Real SQLite và policy-only index đã kiểm |
-| S01 | All/M01 | ignore/scan/sanitize | clean release files/logs/history | Ignore chuẩn bị; release pending |
+| S01 | All/M01 | ignore/scan/sanitize | clean release files/logs/history | Final changed-file scan và ignore checks đạt; production reports được reuse |
 | S02 | M01 | GitHub | Link repo theo kênh lớp | Repo private đã phát hành |
-| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | README metrics/artifacts khớp; post-merge/final submission còn kiểm |
+| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | README có setup/architecture/permissions/features/results/limits/video/team |
 | S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | Official10x3 real30/30; cases/golden/oracles không đổi |
 | S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | 30 trial trace/audit/evidence đầy đủ, verdict recheck30/30 |
-| S06 | M01 | docs/DEMO.md | Video ≤3 phút đủ bốn cảnh | Chưa quay |
+| S06 | M01 | docs/DEMO.md | Video ≤3 phút đủ bốn cảnh | YouTube hkczkBeLdKs,159,95s,4 scenes,real7 calls,actual approval |
 
 ## Điều kiện nộp bài do M01 kiểm sau tích hợp
 
-- [ ] F01–08 có tests/state/trace đúng điều kiện đề; không TODO đường demo.
-- [ ] Clone mới setup theo lock không cần .references/; mock không cần key.
-- [ ] Golden8 và Recall@3 đo thật; citations kiểm quote/digest/coverage.
+- [x] F01–08 có tests/state/trace đúng điều kiện đề; không TODO đường demo.
+- [x] Clone mới setup theo lock không cần .references/; mock không cần key.
+- [x] Golden8 và Recall@3 đo thật; citations kiểm quote/digest/coverage.
 - [ ] 10 case x k>=3, >=3 injections; một controlled change trước/sau và kết luận regression trung thực.
-- [ ] Staff approval không do LLM cấp; reject/no input không effect, replay không double refund.
-- [ ] Secret/PII không trong Git/history/log; bộ runs đã review/sanitize.
-- [ ] Kết quả đã duyệt trong runs/, README khớp đúng artifact.
-- [ ] Video <=3 phút đủ 4 cảnh; tên/MSSV/link repo/video đầy đủ.
-- [ ] Leader duyệt commit/publish/merge; thành viên không merge thẳng main.
+- [x] Staff approval không do LLM cấp; reject/no input không effect, replay không double refund.
+- [x] Secret/PII không trong Git/history/log; bộ runs đã review/sanitize.
+- [x] Kết quả đã duyệt trong runs/, README khớp đúng artifact.
+- [x] Video <=3 phút đủ 4 cảnh; tên/MSSV/link repo/video đầy đủ.
+- [x] Leader duyệt commit/publish/merge; thành viên không merge thẳng main.
 
 Phase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidence real eval, controlled before/after, README cuối và video trước nghiệm thu. Không cộng điểm nâng cao khi chưa triển khai.
 
@@ -50,3 +50,7 @@ Phase4.1: focused real inj01 1/1 với2 SDK calls, strict citations và no-write
 Phase4.2: fresh official source6489394 dừng17 trials,15 passed/2 failed tại c06,56 SDK calls. Không có workflow/staff input/write vì order_id=null dù TC1001 trong original request. C07/injections chưa chạy. Dataset/oracles nguyên trạng, không ghép kết quả trước, không mergePR6 và không FINAL-EVAL-READY.
 
 Phase4.4 supersedes partial status bằng fresh official30/30,78/100 SDK calls. Mỗi case và injection3/3; recheck30 verdict/6 workflow readbacks đạt. Historical failures giữ nguyên, focused before/after vẫn n=1. Chờ post-merge trước FINAL-EVAL-READY; video/names/MSSV và lớp cấp quyền còn leader xử lý.
+
+## Final submission review
+
+Đã đối chiếu lại nguyên assignment PDF3 trang local. F01–F08/eval10x3/3 injection/citation/Recall/video/README có evidence. Before/after chỉ focused n=1; không kết luận full-suite regression hoặc tự chấm đủ E03. F09/F10 deferred. Người chấm cần quyền đọc repo private; leader gửi URL/video theo kênh lớp. Historical status ở trên được giữ như lịch sử, mục final này là trạng thái hiện tại.

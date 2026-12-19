@@ -1,4 +1,6 @@
-# Gói sản xuất Video Demo tự động — TechCare Agent (< 3 phút)
+# Gói demo — TechCare Agent
+
+Video chính thức: https://youtu.be/hkczkBeLdKs — real LLM, 159,95 giây, 1920×1080/30fps, H.264/AAC, giọng Nam Minh. Validation local đã lưu ở .local/demo/video/validation.json; không commit media/cache/DB. Các lệnh dưới đây là hướng dẫn tái tạo tùy chọn, không cần chạy để chấm video đã nộp và có thể tốn API/TTS quota.
 
 Thư mục `demo/` cung cấp pipeline **tự động thu thập output CLI thật → dựng animation terminal + phụ đề tiếng Việt (.srt/.ass) + audio TTS/nhạc lời đọc → kiểm định `ffprobe`**, không cần quay màn hình thủ công. Toàn bộ artifact runtime, SQLite tạm, log và video `.mp4` được xuất vào `.local/demo/` (gitignored), **không sửa** mã nguồn chính, `data/` hay `runs/`.
 
@@ -26,7 +28,7 @@ demo/
 ### Bước 1 — Thu thập tự động Cảnh 1–4 (tạm dừng Cảnh 3 ở `pending_approval`)
 
 ```powershell
-Set-Location D:\vscode\agentic-final\techcare-demo-prep
+Set-Location <THU_MUC_REPO>
 # Kiểm thử trước bằng mock:
 .\demo\run_demo.ps1 -Mode mock -Phase capture-pending
 # Hoặc chạy với LLM thật khi được phép:
@@ -47,15 +49,15 @@ Lệnh mở trực tiếp `main.py staff --workflow-id <id>` trên terminal tư�
 
 ```powershell
 # Bản nháp (cho phép khi chưa duyệt tay hoặc còn mock):
-D:\vscode\agentic-final\techcare-agent\.venv\Scripts\python.exe demo\produce_video.py --mode mock --draft
+.\.venv\Scripts\python.exe demo\produce_video.py --mode mock --draft
 
 # Bản cuối (CHẶN exit 2 nếu Cảnh 3 chưa có phê duyệt thật & refund_ledger == 1):
-D:\vscode\agentic-final\techcare-agent\.venv\Scripts\python.exe demo\produce_video.py --mode real --final
+.\.venv\Scripts\python.exe demo\produce_video.py --mode real --final
 # Có thể kèm file thu âm lời đọc tiếng Việt nếu không cài TTS cục bộ:
 #   ... --audio-file path\to\narration.wav
 ```
 
-Kết quả xuất tại `.local/demo/video/`: `techcare-demo-<mode>-<draft|final>.mp4` (**168,0 giây = 2m48s < 180s**, `1920×1080`, `h264` + `aac`), `.srt`, `.ass`, `validation.json` và ảnh kiểm duyệt trong `frames/`.
+Kết quả xuất tại `.local/demo/video/`: `techcare-demo-<mode>-<draft|final>.mp4` (bản chính thức đã kiểm: **159,95 giây < 180s**, `1920×1080`, `h264` + `aac`), `.srt`, `.ass`, `validation.json` và ảnh kiểm duyệt trong `frames/`.
 
 ## 3. Xử lý trung thực giới hạn ngày 7 ngày của `TC1001`
 
@@ -80,3 +82,11 @@ Mở [video_config.json](video_config.json) và điền:
 - `evaluation_sources.real_summary_path`: đường dẫn `summary.json` từ đợt đánh giá Real LLM 10×3 cuối của Codex.
 - `evaluation_sources.comparison_path`: đường dẫn `comparison.json` so sánh trước/sau.
 - (Tùy chọn) `narration.audio_file`: file ghi âm lời đọc tiếng Việt nếu muốn lồng tiếng.
+
+## Ghi chú bản nộp và tính di động
+
+- Chạy từ repo root sau setup production. PowerShell launcher ưu tiên .venv tại repo; có thể đặt TECHCARE_PYTHON tới Python đã cài dependencies. Tham số --capture/--config/--out-dir thay đường dẫn; capture/reset chỉ được phép trong thư mục con riêng của .local/demo/. Không reset repo root hoặc state bên ngoài.
+- Renderer là công cụ Windows: cần Edge ở Program Files và ffmpeg/ffprobe trong PATH. Edge-TTS là dependency tùy chọn của việc tái tạo audio, không thuộc runtime production; exma_lib_hint mặc định null, không cần project khác. --enable-tts cùng config authorization mới được phép sinh audio. Không bật các cờ đó chỉ để xem/chấm video.
+- Tài liệu TTS/168s ở các mục trên giữ lịch sử pipeline. Bản final dùng 26/26 cues Nam Minh từ cache, full_decode_ok=true, duration159.95s; không tái sinh để nộp.
+- Real capture dùng7 model calls. Workflow803f6d58-e421-4851-9666-151197406d97 được người thật duyệt, transaction1bf37c0e-3a72-4fc3-8b2f-b489ea9e7f0d và đúng1 ledger row cùng DB. Capture/validation/DB local là evidence kiểm tra, không upload credentials hoặc runtime DB.
+- Scene4 capture cụ thể bị host chặn vì ambiguous_original, không có tool call trái phép, không write và audit_events=0. Không tuyên bố có audit denied trong cảnh này. Official injection evaluation9/9 là bộ evidence riêng trong runs/.

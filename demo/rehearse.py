@@ -32,6 +32,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PROMPTS_PATH = REPO_ROOT / "demo" / "inputs" / "prompts.json"
 DEFAULT_CONFIG_PATH = REPO_ROOT / "demo" / "video_config.json"
 
+
+def _checked_demo_directory(path: Path) -> Path:
+    """Limit capture writes/resets to a distinct directory owned by this demo."""
+    resolved = path.resolve()
+    owned_root = REPO_ROOT.resolve() / ".local" / "demo"
+    if resolved == owned_root or not resolved.is_relative_to(owned_root):
+        raise ValueError("Demo capture/reset must use a child directory of .local/demo/")
+    return resolved
+
 _SECRET_PATTERN = re.compile(r"(?i)(bearer\s+[a-z0-9._\-]{8,}|sk-[a-z0-9_\-]{8,})")
 _RUNTIME_SECRET_VALUES: list[str] = []
 
@@ -207,7 +216,7 @@ def _prepare_fixture_data(mode_opt: str, state_dir: Path) -> dict[str, Any]:
             "note": "Dùng trực tiếp fixture chính thức data/ (trong cửa sổ 7 ngày).",
         }
 
-    demo_data = state_dir / "demo_data"
+    demo_data = _checked_demo_directory(state_dir / "demo_data")
     if demo_data.exists():
         shutil.rmtree(demo_data)
     shutil.copytree(official_data, demo_data)
@@ -453,6 +462,7 @@ def main() -> int:
     if args.phase == "collect-approved":
         return _collect_approved_phase(mode, state_dir, output_path)
 
+    state_dir = _checked_demo_directory(state_dir)
     if not args.no_reset and state_dir.exists():
         shutil.rmtree(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)

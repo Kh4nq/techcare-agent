@@ -31,7 +31,7 @@
     "true_peak_dbtp": -2.0,
     "lra": 9.0,
     "aac_bitrate": "192k",
-    "exma_lib_hint": "D:/vscode/exma-ai-template3/.local/video-demo/voice-upgrade/lib",
+    "exma_lib_hint": null,
     "authorized_for_generation": true
   },
   "narration": {

@@ -12,4 +12,4 @@
 
 Trạng thái Phase4 và các blocker còn lại xem STATUS.md. FINAL-EVAL-READY chỉ nói evidence eval đủ, không thay việc leader hoàn tất thông tin/video và gửi bài.
 
-Blocker hiện tại: official real dừng tại inj01 (23/30 trials), chưa có đủ real injection evidence. Focused intent n=1 là phạm vi leader đã chọn, không là full-system regression comparison. Chưa nộp với tuyên bố eval hoàn tất; xem STATUS và summary.feature_metrics=null.
+Blocker hiện tại: official real Phase4.2 dừng c06 sau17/30 trials (15 đạt,2 lỗi),56 SDK calls; model bỏ order_id dù input cóTC1001. Chưa có latest real injection evidence, không workflow hoặc staff decision trong run mới. Cần sửa/kiểm semantic extraction rồi xin quyền focused/full rerun. PR6 vẫn mở, chưa merge và chưa FINAL-EVAL-READY. Focused intent n=1 vẫn không phải full-system regression comparison.

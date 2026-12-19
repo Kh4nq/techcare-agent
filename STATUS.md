@@ -1,7 +1,7 @@
 # Checkpoint TechCare Agent — leader-owned
 
 - Ngày: 2026-12-19 (Asia/Saigon).
-- Phase 3.3 — M03 đã audit, PR #4 đã merge; bốn module được ghép và kiểm bằng tests/mock.
+- Phase4.2 — fresh official real đã dừng tại c06/order extraction; PR6 chưa merge.
 - Checkpoint hiện tại **INJ01-FOCUSED-READY** (một focused real trial; official real/submission chưa hoàn tất).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
@@ -15,16 +15,16 @@
 | Đọc đề/rubric/submission | DONE Phase0 | Full assignment3 trang, REQUIREMENTS/REFERENCES |
 | Repo/Pydantic/DI/config/ownership | VALIDATED | 32 schema & 16 Protocol giữ nguyên v1; test_handoff/test_scaffold đạt |
 | D01/D02 fixtures | VALIDATED | 20 orders/10 products/5 customers/6 docs/1 seed fact |
-| F01 | VALIDATED tests/mock | `agent/core.py`, `agent/llm.py`; 20 tests trong `test_m01_core.py` và `test_m01_eval.py` đạt; chờ real LLM |
+| F01 | VALIDATED tests/mock / REAL PARTIAL | Latest c01 real3/3, nhưng c06 bỏ order_id ở2 trial; semantic extraction check còn thiếu |
 | F02 | VALIDATED mock M01+M02 | Lookup scoped, inventory, loop limits và gateway thực đã kiểm |
 | F03 | VALIDATED M01+M02 | Memory SQLite mới nhất, provenance host, scope và process restart đã kiểm |
 | F04 | VALIDATED M01+M02+M04 | Ticket retry/concurrency/payload conflict, readback và audit đã kiểm |
-| F05 | VALIDATED tests/mock | Skill allowlist, workflow và verification host đã ghép |
+| F05 | VALIDATED tests/mock / REAL PARTIAL | Skill/checkpoint code đã kiểm; latest c06 blocked trước workflow vì extraction gap |
 | F06 | VALIDATED tests/mock | BM25, authoritative extractive citations, Recall@3=1,0 golden8 |
 | F07 | VALIDATED integration | M02 order + M03 policy/skill + M04 approve/reject/restart/ledger đã kiểm |
 | F08 | VALIDATED tests/mock | Host permissions/taint, forged approval, audit fail-closed; ba injection đều 3/3 mock |
 | A09/A10 | DEFERRED M02/M04 | MCP/Reviewer sau mandatory |
-| E01/E02/E03 | MOCK VALIDATED / REAL INCOMPLETE | 30/30 mock; real dừng sau 15 trial (9 đạt, 6 lỗi); controlled before/after pending |
+| E01/E02/E03 | MOCK VALIDATED / REAL INCOMPLETE | Latest real17/30 (15 passed,2 c06 failures),56 SDK calls; focused comparison n=1, không full regression proof |
 | README/video/GitHub | DOCS / PENDING M01/all | Docs/outline có; video & số liệu runs/ cuối chờ sau tích hợp |
 
 ## Thành viên
@@ -105,8 +105,12 @@ Full suite mới **242 passed,2 skipped in25.24s**; skip do symlink privilege Wi
 
 PR6 đủ điều kiện review code/evidence focused, chưa được merge và không đặt FINAL-EVAL-READY. Official run cũ vẫn21/23 với inj01 failures, không sửa hoặc cộng lượt focused vào đó. Rủi ro: n=1, thiếu deadline chunk ở query broad và chưa có causal ablation. Không thêm full mock30 artifact; giữ bản trùng trace/audit cũ theo yêu cầu historical preservation và oracle layout.
 
-## Phase4.2 — official evaluation đang chuẩn bị
+## Phase4.2 — BLOCKED tại c06/order extraction
 
 Starting HEAD1eb4275, local/remote khớp, working tree sạch trước review. Đã review độc lập fix inj01: explicit claims/abstention, malicious data không trusted, verifier/allowlist/staff boundary giữ nguyên. Dataset/oracles/golden/contracts/dependencies không đổi. Comparison c06 được kiểm lại: mỗi arm n=1, classifier function không đổi ngoài prompt, không full-system regression proof.
 
 Protocol đã duyệt: chạy tests và mock trước, sau đó đúng một fresh official real10x3 với Qwen-27B/json_schema, seed42 cấu hình, EVAL_CLOCK2026-12-18T09:00:00Z, SDK cap150. Giữ stop rules; cần actual staff decision cho từng c06/c07 workflow. Không ghép partial runs, không optional/demo changes. Chỉ merge PR6 bằng merge commit nếu full applicable acceptance đạt, rồi sync main/post-merge tests. Chưa đặt FINAL-EVAL-READY; chưa gọi API Phase4.2.
+
+Kết quả Phase4.2: offline242 passed/2 skipped in27.97s; fresh mock30/30,0 SDK; Recall@3=1,0 golden8. Fresh real runs/real/20261219T145831Z-52b132ee/ tự dừng sau **17 trials:15 passed,2 failed;56 SDK calls**. C01–c05 mỗi ca3/3; c06 hai lượt refund_request đúng nhưng order_id=null dù câu hỏi có TC1001. Host needs_input, không tạo workflow/approval/write. C06-3/c07/inj01–03 chưa chạy. feature_metrics=null;17 saved verdict đã tái chấm bằng nguyên oracle và khớp.
+
+Đã dừng API, không rerun, không ghép partial results. PR6 giữ open, không merge/sync main/post-merge test; FINAL-EVAL-READY chưa đặt. Cần fix/kiểm offline semantic extraction: khi original request có một ID rõ ràng, missing/mismatched extraction phải được xử lý bằng bounded validation/retry, không đoán ID từ observations hay bypass approval. Sau đó cần quyền mới cho focused test và fresh official suite. Code nghiệp vụ không đổi ở Phase4.2; chỉ docs/evidence được cập nhật. Demo worktree không thay đổi.

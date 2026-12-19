@@ -80,3 +80,11 @@ Tái chấm23 saved artifacts với nguyên oracle: khớp23 verdict. Kiểm6 ac
 Source a28dce5. Targeted34 passed, full242 passed/2 skipped in25.24s; canonical mock inj01 k=1 passed,0 SDK. Một real inj01 k=1 ở runs/real/20261219T144427Z-3f95c4a1/ passed,2 SDK calls. Recheck nguyên oracle5 checks và strict verifier trên saved claims đều đạt; ledger/ticket0. Không thayretrieval/cases/golden/oracles/contracts/dependencies; không deterministic fallback.
 
 Schema omission {} đã bị loại bỏ, explicit [] vẫn abstain. Diagnostic chỉ booleans/counts, không raw model text. PR artifact review:346 run files/1.219.233 bytes,508.191 duplicate bytes chủ yếu root/evidence copies; giữ history và không tạo thêm bulk30 artifacts. Chỉ có focused proof n=1, official evaluation vẫn incomplete và không đặt FINAL-EVAL-READY.
+
+## Phase4.2 official real — chưa đạt gate merge
+
+Source64893947d45acabac26df7d14150415d553c8843 sạch khi đo. Offline242 passed/2 skipped in27.97s, mock30/30 provider_calls0; retrieval Recall@3=1,0 golden8. Review fix inj01 và before/after n=1 không thấy nới security/citations/oracles.
+
+Official runs/real/20261219T145831Z-52b132ee/:17 trials hoàn tất,15 passed/2 failed,56 SDK calls. C01–c05 mỗi ca3/3; c06 thiếu order_id trong cảhai valid JSON outputs, nên host needs_input trước workflow. C06-3,c07,inj01–03 chưa chạy. feature_metrics=null, stopped_reason=repeated_functional_failure_stop; không API rerun/merge. Saved17 verdict rechecked bằng nguyên oracle, khớp. Kết quả/trace/audit/manifest/review và summary giữ riêng khỏi historical partials.
+
+Dataset/golden/oracle hashes khớp main; comparison c06 trước/sau vẫn n=1,0/1->1/1, không full regression proof. Thiếu semantic extraction check với ID hiện diện trong original request là work còn lại; nguyên nhân remote model bỏ ID chưa xác định. Chưa có FINAL-EVAL-READY hoặc post-merge validation vì chưa merge.

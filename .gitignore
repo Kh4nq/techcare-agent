@@ -98,3 +98,14 @@ runs/phase4-validation/*
 runs/phase41-inj01/*
 !runs/phase41-inj01/diagnosis/
 !runs/phase41-inj01/diagnosis/**
+!runs/mock/20261219T145746Z-f1f557d9/
+!runs/mock/20261219T145746Z-f1f557d9/**
+!runs/real/20261219T145831Z-52b132ee/
+!runs/real/20261219T145831Z-52b132ee/**
+!runs/m03-retrieval/20261219T150007Z/
+!runs/m03-retrieval/20261219T150007Z/**
+
+!runs/phase42-validation/
+runs/phase42-validation/*
+!runs/phase42-validation/final/
+!runs/phase42-validation/final/**

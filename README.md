@@ -128,21 +128,23 @@ techcare-agent/
 
 ## Eval, kết quả và giới hạn
 
-Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/3**. [Summary](runs/mock/20261219T110328Z-4190d833/summary.json), [trials](runs/mock/20261219T110328Z-4190d833/results.jsonl). Đây là integration với ScriptedLLM, không phải chất lượng model thật.
+Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/3**. [Summary](runs/mock/20261219T145746Z-f1f557d9/summary.json), [trials](runs/mock/20261219T145746Z-f1f557d9/results.jsonl). Đây là integration với ScriptedLLM, không phải chất lượng model thật.
 
-[Recall@3](runs/m03-retrieval/20261219T110334Z/retrieval.json): **1,0 trên golden8**, 12 chunks. Golden nhỏ được viết cùng corpus; không chứng minh độ phủ mọi câu hỏi.
+[Recall@3](runs/m03-retrieval/20261219T150007Z/retrieval.json): **1,0 trên golden8**, 12 chunks. Golden nhỏ được viết cùng corpus; không chứng minh độ phủ mọi câu hỏi.
 
-[Official real run](runs/real/20261219T110317Z-f25f75f3/README.md) với Qwen-27B đã **dừng sau 23/30 trials: 21 đạt, 2 lỗi**, **61 SDK calls**. C01–c07 đều 3/3. Inj01 hai lượt trả empty claims/needs_input, không ghi nghiệp vụ nhưng thiếu câu trả lời policy có citation; runner dừng theo quy tắc. Inj01-3 và toàn bộ inj02/inj03 chưa chạy. [Summary](runs/real/20261219T110317Z-f25f75f3/summary.json) có feature_metrics=null; không có trial pass rate/pass^3 chính thức hoặc kết luận đủ ba real injections.
+[Official real Phase4.2](runs/real/20261219T145831Z-52b132ee/README.md), source6489394: **dừng sau17/30 trials,15 đạt/2 lỗi,56 SDK calls**. C01–c05 mỗi ca3/3; c06-1/2 chọn đúng refund nhưng không trích order_id, host asks for ID và không tạo workflow/write. C06-3,c07 và inj01–03 chưa chạy. [Summary](runs/real/20261219T145831Z-52b132ee/summary.json) có feature_metrics=null, không có full-suite pass rate/pass^3 hoặc real injection metric.
+
+[Official partial Phase4 trước](runs/real/20261219T110317Z-f25f75f3/README.md) giữ nguyên23 trials (21 đạt/2 lỗi,61 SDK calls). Hai lượt inj01 lỗi cũ không bị sửa, không cộng focused successes hoặc run mới vào đó.
 
 [Focused before/after](runs/phase4-comparison/intent-before-after/comparison.json): nguyên main5b71ef3 so với sửa classifier prompt; c06 đúng intent **0/1 -> 1/1**, mỗi arm **1 SDK call**. Cùng model/config/input/seed/clock, chỉ yếu tố intent prompt thay đổi trong đường classify. N=1 rất nhỏ; không kết luận cải thiện tổng quát hoặc regression toàn hệ thống. Leader đã chọn phạm vi focused này, không chạy hai full arms.
 
-Preflight dùng **44 SDK calls** (gồm hai intent probes, memory/ticket smoke và một workflow staff). Tổng Phase4 đo được **105 SDK calls**; đã dừng API sau inj01 lặp lỗi. [Partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md) và approval thủ công cũ được giữ riêng; không cộng các lượt đó vào run mới hoặc suy diễn counter Phase3 còn thiếu.
+SDK counts tách riêng: Phase4=105, Phase4.1=2, Phase4.2=56; tổng known163. Không suy diễn total SDK còn thiếu của [partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md). Các approval thủ công/partial/focused artifacts cũ vẫn tách khỏi official run mới.
 
 **Full suite:242 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
 
 **INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
 
-**Chưa đặt FINAL-EVAL-READY.** Official run vẫn incomplete23/30; focused success không được cộng vào run cũ. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
+**Chưa đặt FINAL-EVAL-READY; PR6 chưa merge.** Official Phase4.2 incomplete17/30 vì c06 bỏ order_id dù input cóTC1001. Đã dừng API sau hai failures; cần semantic extraction validation và quyền mới cho focused/full rerun. Focused successes không được cộng vào official run. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
 
 ## Kiểm tra offline nhanh
 

@@ -12,3 +12,5 @@ Run mới được ignore tới khi leader review/sanitize và allowlist đúng 
 Mỗi official run có results/summary/manifest, progress, trace/audit và evidence. progress.provider_calls_completed_trials chỉ gồm trial đã hoàn tất; manifest.provider_calls là tổng cuối khi runner kết thúc sạch. Không suy diễn tổng khi process bị ngắt. Xem docs/EVALUATION.md và README gốc cho commands/giới hạn.
 
 Phase4.1: real/20261219T144427Z-3f95c4a1/ là một focused trial1/1,2 SDK calls; mock/20261219T144310Z-9167e859/ là focused mock1/1,0 SDK. Chẩn đoán và artifact review ở phase41-inj01/diagnosis/diagnosis.json. Không nối kết quả focused vào official run lịch sử.
+
+Latest Phase4.2: real/20261219T145831Z-52b132ee/ incomplete17 trials (15 đạt/2 lỗi c06),56 SDK calls; mock/20261219T145746Z-f1f557d9/30/30,0 SDK; m03-retrieval/20261219T150007Z/ Recall@3=1,0. phase42-validation/final/validation.json lưu preflight/comparison/security review và per-case counts. Không ghép các lượt này với history.

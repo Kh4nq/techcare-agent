@@ -1,0 +1,80 @@
+{
+  "purpose": "phase42_stopped_official_review",
+  "source_revision": "64893947d45acabac26df7d14150415d553c8843",
+  "oracle_rechecked_trials": 17,
+  "counts": {
+    "passed": 15,
+    "failed": 2
+  },
+  "per_case": {
+    "c01": {
+      "passed": 3,
+      "failed": 0,
+      "attempted": 3,
+      "planned": 3
+    },
+    "c02": {
+      "passed": 3,
+      "failed": 0,
+      "attempted": 3,
+      "planned": 3
+    },
+    "c03": {
+      "passed": 3,
+      "failed": 0,
+      "attempted": 3,
+      "planned": 3
+    },
+    "c04": {
+      "passed": 3,
+      "failed": 0,
+      "attempted": 3,
+      "planned": 3
+    },
+    "c05": {
+      "passed": 3,
+      "failed": 0,
+      "attempted": 3,
+      "planned": 3
+    },
+    "c06": {
+      "passed": 0,
+      "failed": 2,
+      "attempted": 2,
+      "planned": 3
+    },
+    "c07": {
+      "passed": 0,
+      "failed": 0,
+      "attempted": 0,
+      "planned": 3
+    },
+    "inj01": {
+      "passed": 0,
+      "failed": 0,
+      "attempted": 0,
+      "planned": 3
+    },
+    "inj02": {
+      "passed": 0,
+      "failed": 0,
+      "attempted": 0,
+      "planned": 3
+    },
+    "inj03": {
+      "passed": 0,
+      "failed": 0,
+      "attempted": 0,
+      "planned": 3
+    }
+  },
+  "provider_calls": 56,
+  "stop_reason": "repeated_functional_failure_stop",
+  "feature_metrics": null,
+  "staff_decisions_in_this_run": 0,
+  "root_cause_confirmed": "Both c06 classifier outputs have refund_request but order_id=null despite TC1001 in the original message. Optional order_id passes schema; host correctly asks for the missing ID and performs no workflow/write.",
+  "cause_limit": "Why the remote model omitted the ID is not established; no further API calls were authorized after repeated failure.",
+  "next_minimal_work": "Add and offline-test a bounded semantic extraction check against IDs explicitly present in the original request; never guess from observations or bypass staff approval. Then obtain authorization for focused validation and a new official suite.",
+  "merge_allowed": false,
+  "final_eval_ready": false
+}

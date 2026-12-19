@@ -1,8 +1,8 @@
 # Checkpoint TechCare Agent — leader-owned
 
 - Ngày: 2026-12-19 (Asia/Saigon).
-- Phase4.4 — fresh real30/30 và review đạt; đang chuẩn bị merge/post-merge validation.
-- Checkpoint hiện tại **C06-EXTRACTION-READY** (hai classification calls; official real/submission chưa hoàn tất).
+- Phase4.4 — PR6 đã merge, main đồng bộ và hậu kiểm đạt.
+- Checkpoint hiện tại **FINAL-EVAL-READY** (official30/30 và post-merge tests đạt; final video/submission paperwork do leader chốt).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
 - Local main đã đồng bộ và qua hậu kiểm.
@@ -130,3 +130,9 @@ Frozen HEADcdc3af0 sạch, code không đổi từ offline c0640ae (262 passed/2
 Đã recheck30 verdict với nguyên oracle,6 policy answers với strict verifier,6 actual human staff workflow readbacks: approve1 row mỗi trial, reject0. Dataset/oracles/golden/contracts/dependencies không đổi. Counter/raw traces/audit giữ nguyên, staff provenance ghi rõ trong review; không thêm fake audit field. Review secret/PII trên new run đạt. Comparison c06 n=1 không full regression proof.
 
 Gate pre-merge đạt; được leader cho phép merge PR6 bằng merge commit, sync main và post-merge tests. Chưa đặt FINAL-EVAL-READY cho tới hậu kiểm. F09/F10/demo worktree không đổi.
+
+## FINAL-EVAL-READY — hậu kiểm hoàn tất
+
+PR6 merge b373a02dbc02ab8b582537652e00e2558ad3a3d4; main đồng bộ. Post-merge **262 passed,2 skipped in56.12s**, main.py check đạt/provider_calls0. Hai skip do symlink privilege Windows, containment tests độc lập vẫn chạy. Không thêm API suite hoặc business code changes; final checkpoint commit chỉ cập nhật docs/review metadata.
+
+Official fresh30/30, mỗi case/injection3/3, pass^3=10/10,78/100 SDK calls, unused cap22; provider balance không biết. Historical partials/probes giữ riêng. Comparison n=1 không full regression proof; corpus nhỏ, extractive verifier và trusted local staff CLI vẫn là giới hạn. F09/F10 deferred; leader/nhóm demo chốt tên/MSSV/video/quyền đọc theo SUBMISSION. Demo worktree không thay đổi.

@@ -146,7 +146,7 @@ Phase4.4 chỉ chạy một fresh real suite, không dùng thêm API sau khi k�
 
 **INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
 
-Official acceptance và review đã đạt; đang chờ merge/post-merge tests trước khi đặt FINAL-EVAL-READY. F09/F10 deferred. Tên/MSSV, quyền truy cập repo private và video bốn cảnh <=3 phút vẫn do leader/nhóm demo hoàn thiện.
+**FINAL-EVAL-READY.** PR6 đã merge (b373a02); post-merge tests **262 passed,2 skipped**, main.py check đạt/provider_calls0. Official30/30 và review đã kiểm độc lập. F09/F10 deferred. Tên/MSSV, quyền truy cập repo private và video bốn cảnh <=3 phút vẫn do leader/nhóm demo hoàn thiện.
 
 ## Kiểm tra offline nhanh
 

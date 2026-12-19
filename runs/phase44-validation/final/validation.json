@@ -28,6 +28,14 @@
     "passed": 262,
     "skipped": 2
   },
-  "post_merge_tests": "pending",
-  "final_eval_ready": false
+  "post_merge_tests": {
+    "merge_commit": "b373a02dbc02ab8b582537652e00e2558ad3a3d4",
+    "passed": 262,
+    "skipped": 2,
+    "seconds": 56.12,
+    "fixture_check": "passed",
+    "fixture_check_provider_calls": 0,
+    "mode": "mock"
+  },
+  "final_eval_ready": true
 }

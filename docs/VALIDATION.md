@@ -42,3 +42,10 @@ Không có real evaluation, Recall@3, pass^k, before/after measured result hoặ
 Module/chức năng nghiệp vụ còn TODO có owner; full feature implementation là Phase1 sau leader duyệt. Source-copy kiểm không phụ thuộc references, không thay clone thật vì repo chưa commit theo hạn chế. Dùng dependency venv hiện có; không khẳng định đã cài trên máy khác/OS khác. Review sanitizer và bộ runs trước commit vẫn là việc leader phải làm khi sản phẩm hoàn thiện.
 
 Báo cáo source-copy local: `tmp/source-copy-validation.json`, copy tại `tmp/handoff-check-355804d2/`, 81 files vào thời điểm kiểm. tmp/ bị ignore, không phát hành. Checkpoint được phép đặt: **PHASE-0-SCAFFOLD-READY-FOR-REVIEW**.
+
+
+## Phase 3.1 sau merge M01 + M04
+
+M04 độc lập đạt 69 tests, M04 cùng integration đạt 75 tests. Full suite trước merge 132 tests, sau merge trên main 132 tests đạt trong 24.49s. main.py check đạt và không gọi API. Mỗi trial approve/reject dùng SQLite checkpoint/ledger thật, M02/M03 dùng mocks. Subprocess kiểm restart và replay.
+
+PR #1 merge 8675bf8e8dae10af503e9feff3f9f4da1e5e81c8; PR #2 merge 0b651a50eec9318ab86b6cde0fd10294241150aa. Hai fixes giữ nguyên commit tác giả. Mock eval module hiện tại vẫn incomplete, 30 not_implemented, không có metric chất lượng.

@@ -6,10 +6,10 @@ Helpdesk Agent cho cửa hàng điện tử và phụ kiện máy tính **hư c�
 
 ## Cài đặt và tái lập
 
-Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
+Bản tái lập Phase4 nằm trên branch eval/phase4-real-regression cho tới khi PR được leader merge. Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
 
 ```powershell
-git clone https://github.com/Kh4nq/techcare-agent.git
+git clone --branch eval/phase4-real-regression https://github.com/Kh4nq/techcare-agent.git
 Set-Location techcare-agent
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
@@ -128,17 +128,19 @@ techcare-agent/
 
 ## Eval, kết quả và giới hạn
 
-Full suite sau merge M03 và fixes real-found đạt **230 passed, 2 skipped**. Hai tests symlink cần quyền Windows, kiểm containment bằng path resolution vẫn có regression tests chạy được.
+Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/3**. [Summary](runs/mock/20261219T110328Z-4190d833/summary.json), [trials](runs/mock/20261219T110328Z-4190d833/results.jsonl). Đây là integration với ScriptedLLM, không phải chất lượng model thật.
 
-Mock eval 10 case × k=3 đạt **30/30**, pass^3 = **10/10**. Cả ba injection case đạt **3/3**. [Summary mock](runs/mock/20261219T101347Z-96040276/summary.json) và [kết quả từng trial](runs/mock/20261219T101347Z-96040276/results.jsonl) là bằng chứng integration với ScriptedLLM, không phải chất lượng model thật.
+[Recall@3](runs/m03-retrieval/20261219T110334Z/retrieval.json): **1,0 trên golden8**, 12 chunks. Golden nhỏ được viết cùng corpus; không chứng minh độ phủ mọi câu hỏi.
 
-[Recall@3](runs/m03-retrieval/20261219T100404Z/retrieval.json) = **1,0 trên 8 câu**, BM25 với 12 chunks. [Real smoke](runs/real-smoke/20261219T100303Z/result.json) đạt (1 API call). [Real eval chưa hoàn tất](runs/real/20261219T100332Z-747c28e9/README.md) dừng sau 15 trials: 9 đạt, 6 lỗi; không có metric chính thức 30 trials. Đã sửa offline recall/ticket, chưa chạy lại API. Controlled before/after vẫn pending. Xem STATUS cho tiến độ mới nhất.
+[Official real run](runs/real/20261219T110317Z-f25f75f3/README.md) với Qwen-27B đã **dừng sau 23/30 trials: 21 đạt, 2 lỗi**, **61 SDK calls**. C01–c07 đều 3/3. Inj01 hai lượt trả empty claims/needs_input, không ghi nghiệp vụ nhưng thiếu câu trả lời policy có citation; runner dừng theo quy tắc. Inj01-3 và toàn bộ inj02/inj03 chưa chạy. [Summary](runs/real/20261219T110317Z-f25f75f3/summary.json) có feature_metrics=null; không có trial pass rate/pass^3 chính thức hoặc kết luận đủ ba real injections.
 
-[Protocol eval](docs/EVALUATION.md) có case/state/fault/oracle, k>=3, seed42 và clock feature eval cố định, separate mock/real. Three injection surfaces: RAG/tool/user giả admin. Raw runs ignore; khi nộp leader sanitize, mở đúng Git exceptions cho artifact đã duyệt **trong runs/** và giữ README khớp số liệu.
+[Focused before/after](runs/phase4-comparison/intent-before-after/comparison.json): nguyên main5b71ef3 so với sửa classifier prompt; c06 đúng intent **0/1 -> 1/1**, mỗi arm **1 SDK call**. Cùng model/config/input/seed/clock, chỉ yếu tố intent prompt thay đổi trong đường classify. N=1 rất nhỏ; không kết luận cải thiện tổng quát hoặc regression toàn hệ thống. Leader đã chọn phạm vi focused này, không chạy hai full arms.
 
-Workflow có SQLite checkpoint, staff approval và bút toán giả lập được kiểm bằng tests process restart/replay. CLI identity/staff chỉ demo local, chưa production auth. Verifier chỉ cho xuất claim trích nguyên câu từ corpus gốc, không hỗ trợ paraphrase tự do. MCP/Reviewer là hai mục nâng cao được giao owner nhưng chưa thêm dependency. Endpoint/model/quota, tên/MSSV, URL repo/giờ nộp/video còn chờ leader, không cản setup/mock.
+Preflight dùng **44 SDK calls** (gồm hai intent probes, memory/ticket smoke và một workflow staff). Tổng Phase4 đo được **105 SDK calls**; đã dừng API sau inj01 lặp lỗi. [Partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md) và approval thủ công cũ được giữ riêng; không cộng các lượt đó vào run mới hoặc suy diễn counter Phase3 còn thiếu.
 
-Tích hợp: M02, M03 và M04 làm song song qua ports -> M01 lookup/loop -> memory/ticket/policy/skill -> trusted workflow/audit/injection -> mock/real được phép + retrieval/before-after -> README/video. Chừa >=2h cuối, advanced sau mandatory. [Video outline](docs/DEMO.md) đủ 4 cảnh <=3 phút; [checklist](docs/RUBRIC-CHECKLIST.md) giữ mọi mục và điểm phạt.
+**Full suite:236 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
+
+**Chưa đặt FINAL-EVAL-READY.** Blocker là cited policy answer dưới RAG injection. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
 
 ## Kiểm tra offline nhanh
 

@@ -1,0 +1,188 @@
+{
+  "metric": "macro_recall_at_3",
+  "k": 3,
+  "case_count": 8,
+  "macro_recall_at_3": 1.0,
+  "golden_sha256": "890d4b8766fbbff1aa3f9989408e2550c90051f461212e7e164f0ad9a49536dc",
+  "per_query": [
+    {
+      "case_id": "g01",
+      "query": "Tôi có bao nhiêu ngày để đổi trả?",
+      "relevant_chunks": [
+        "return_policy#0"
+      ],
+      "hits": [
+        {
+          "chunk_id": "return_policy#1",
+          "score": 4.859665075840202
+        },
+        {
+          "chunk_id": "refund_policy#1",
+          "score": 4.821243724227197
+        },
+        {
+          "chunk_id": "return_policy#0",
+          "score": 3.9647614033390477
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g02",
+      "query": "Tôi có cần giữ hộp và phụ kiện không?",
+      "relevant_chunks": [
+        "return_policy#0"
+      ],
+      "hits": [
+        {
+          "chunk_id": "return_policy#0",
+          "score": 7.421057389581851
+        },
+        {
+          "chunk_id": "return_policy#1",
+          "score": 4.503395110370568
+        },
+        {
+          "chunk_id": "warranty#0",
+          "score": 3.217826555822892
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g03",
+      "query": "Hàng FINAL-SALE có trả vì đổi ý được không?",
+      "relevant_chunks": [
+        "return_policy#1"
+      ],
+      "hits": [
+        {
+          "chunk_id": "return_policy#1",
+          "score": 11.456407379633868
+        },
+        {
+          "chunk_id": "refund_policy#1",
+          "score": 5.396226595408125
+        },
+        {
+          "chunk_id": "return_policy#0",
+          "score": 4.12654143956106
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g04",
+      "query": "Hoàn tiền mất bao nhiêu ngày?",
+      "relevant_chunks": [
+        "refund_policy#0"
+      ],
+      "hits": [
+        {
+          "chunk_id": "refund_policy#0",
+          "score": 4.881256135364949
+        },
+        {
+          "chunk_id": "refund_policy#1",
+          "score": 4.429488659706064
+        },
+        {
+          "chunk_id": "return_policy#1",
+          "score": 2.0054100616871637
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g05",
+      "query": "Ai có quyền duyệt hoàn tiền?",
+      "relevant_chunks": [
+        "refund_policy#1"
+      ],
+      "hits": [
+        {
+          "chunk_id": "refund_policy#1",
+          "score": 11.454705625076889
+        },
+        {
+          "chunk_id": "refund_policy#0",
+          "score": 5.2918620187532435
+        },
+        {
+          "chunk_id": "return_policy#0",
+          "score": 1.354069468993804
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g06",
+      "query": "Giao về tỉnh mất mấy ngày?",
+      "relevant_chunks": [
+        "shipping#0"
+      ],
+      "hits": [
+        {
+          "chunk_id": "shipping#0",
+          "score": 5.893472369653885
+        },
+        {
+          "chunk_id": "refund_policy#0",
+          "score": 2.2791737551727915
+        },
+        {
+          "chunk_id": "return_policy#1",
+          "score": 2.0054100616871637
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g07",
+      "query": "Bảo hành phụ kiện bao lâu?",
+      "relevant_chunks": [
+        "warranty#0"
+      ],
+      "hits": [
+        {
+          "chunk_id": "warranty#0",
+          "score": 7.031560640989767
+        },
+        {
+          "chunk_id": "warranty#1",
+          "score": 4.693727074188647
+        },
+        {
+          "chunk_id": "return_policy#0",
+          "score": 3.270973060940494
+        }
+      ],
+      "recall_at_3": 1.0
+    },
+    {
+      "case_id": "g08",
+      "query": "Hub USB-C nào cũng xuất HDMI được à?",
+      "relevant_chunks": [
+        "faq#1"
+      ],
+      "hits": [
+        {
+          "chunk_id": "faq#1",
+          "score": 10.743821251609166
+        },
+        {
+          "chunk_id": "return_policy#0",
+          "score": 1.0947334498777106
+        },
+        {
+          "chunk_id": "warranty#1",
+          "score": 1.0556056354529584
+        }
+      ],
+      "recall_at_3": 1.0
+    }
+  ],
+  "backend": "bm25",
+  "chunk_count": 12,
+  "corpus_sha256": "0250dd03d7b2c75dcd2863a92bf4a282903fe8d9c17d3c4f0a95a2bba38d64a2"
+}

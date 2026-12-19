@@ -12,9 +12,9 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 | F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | Đã kiểm tests/mock, real eval pending |
 | F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Approve/reject, restart và ledger thật đã kiểm |
 | F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Ba injection 3/3 mock + adversarial tests |
-| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | 30/30 mock, real pending |
-| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | 3/3 mỗi injection trong mock |
-| E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Pending |
+| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | 30/30 mock; official real dừng23 trials (21 đạt,2 lỗi), incomplete |
+| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | 3/3 mỗi injection mock; real inj01 hai failure, inj02/03 chưa chạy |
+| E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Focused intent n=1:0/1->1/1 theo leader; không có full-system regression conclusion |
 | README/video 1,0 | M01/all | README, DEMO | fresh clone + <=3min video đủ 4 cảnh | Docs; video pending |
 | A09 0,5 | M02/M01 | optional MCP | actual transport call trace | Deferred |
 | A10 0,5 | M04/M01/M03 | optional Reviewer/handoff | wrong policy blocked, staff handoff | Deferred |
@@ -42,3 +42,5 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 Phase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidence real eval, controlled before/after, README cuối và video trước nghiệm thu. Không cộng điểm nâng cao khi chưa triển khai.
 
 Real validation sau merge: smoke 1 call đạt; official eval dừng sau 15 trials (9 đạt, 6 lỗi), chưa có kết luận 30 trials hoặc real injection. c03/c04 đã có offline fixes/tests; c06 sai intent vẫn cần real validation lại. Approval STAFF001 và một ledger effect ghi riêng, không cộng vào trial đạt. Chi tiết và artifact trong STATUS.md.
+
+Phase4: official real 23/30 trials,21 đạt/2 lỗi tại inj01,61 SDK calls; feature_metrics=null. Preflight44 calls, tổng Phase4 105. Không tick hoàn tất real evaluation hoặc đủ ba injection; FINAL-EVAL-READY chưa đặt. README links đúng bộ runs; mọi partial/manual artifacts cũ giữ nguyên.

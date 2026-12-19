@@ -1,0 +1,14 @@
+{
+  "purpose": "focused_classification_smoke",
+  "case_id": "c06",
+  "expected": "refund_request",
+  "model": "Qwen-27B",
+  "seed": 42,
+  "eval_clock": "2026-12-18T09:00:00+00:00",
+  "prompt_sha256": "e03a03b4cbc9f5efdabfd9a1a3e0fbf59b4cb74b85801565356c70dc0ca3d2df",
+  "revision": "e9dbcc1e84e228793ff712bc567143f6fe5b6ab7",
+  "actual": "refund_request",
+  "passed": true,
+  "provider_calls": 1,
+  "provider_failure": false
+}

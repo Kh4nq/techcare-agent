@@ -2,7 +2,7 @@
 
 1. Leader điền tên/MSSV bốn thành viên và link video <=3 phút theo kênh lớp; không tự suy diễn từ Git username.
 2. Repo private cần cấp quyền đọc cho người chấm hoặc đổi visibility theo yêu cầu lớp sau khi leader duyệt. Link repo: https://github.com/Kh4nq/techcare-agent.
-3. Chạy setup/offline commands trong README từ clean clone với Python 3.11 và lock. Không cần references, runtime SQLite hay .env của leader.
+3. Chọn branch/revision Phase4 được ghi trong README/manifest; main sau PR5 chưa có các fixes/evidence này cho tới khi leader merge. Chạy setup/offline commands trong README từ clean clone với Python 3.11 và lock. Không cần references, runtime SQLite hay .env của leader.
 4. Cases chính thức: eval/cases.json (10 ca, ba injection). Golden: eval/golden.json (8 câu). Dữ liệu giả lập trong data/. Không thay dataset/oracle khi so sánh.
 5. README phải liên kết đúng summary/results/manifest, Recall@3 và comparison trong runs/. Tách mock, partial real, focused smoke và official real; không cộng manual rescue vào trial pass.
 6. Đọc docs/PHASE4-EVALUATION.md để biết revision chuẩn bị, yếu tố thay đổi duy nhất, budget, seed/clock và giới hạn sampling. Hai full arms phải cùng model/config/context; comparator từ chối incomplete/mismatch.
@@ -11,3 +11,5 @@
 9. F09/F10 deferred; không ghi điểm nâng cao khi chưa có triển khai/evidence.
 
 Trạng thái Phase4 và các blocker còn lại xem STATUS.md. FINAL-EVAL-READY chỉ nói evidence eval đủ, không thay việc leader hoàn tất thông tin/video và gửi bài.
+
+Blocker hiện tại: official real dừng tại inj01 (23/30 trials), chưa có đủ real injection evidence. Focused intent n=1 là phạm vi leader đã chọn, không là full-system regression comparison. Chưa nộp với tuyên bố eval hoàn tất; xem STATUS và summary.feature_metrics=null.

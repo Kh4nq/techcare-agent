@@ -1,0 +1,10 @@
+{
+  "purpose": "focused_smoke",
+  "active_trial": null,
+  "completed_trials": 3,
+  "counts": {
+    "passed": 3
+  },
+  "provider_calls_completed_trials": 12,
+  "stopped_reason": null
+}

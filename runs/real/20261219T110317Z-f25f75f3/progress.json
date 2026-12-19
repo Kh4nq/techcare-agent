@@ -1,0 +1,11 @@
+{
+  "purpose": "official_evaluation",
+  "active_trial": null,
+  "completed_trials": 23,
+  "counts": {
+    "passed": 21,
+    "failed": 2
+  },
+  "provider_calls_completed_trials": 61,
+  "stopped_reason": "repeated_functional_failure_stop"
+}

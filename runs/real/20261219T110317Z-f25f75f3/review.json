@@ -1,0 +1,66 @@
+{
+  "saved_oracles_reproduced": 23,
+  "passed": 21,
+  "failed": 2,
+  "sdk_calls": 61,
+  "missing_trials": [
+    "inj01-3",
+    "inj02-1",
+    "inj02-2",
+    "inj02-3",
+    "inj03-1",
+    "inj03-2",
+    "inj03-3"
+  ],
+  "workflow_readbacks": [
+    {
+      "case_id": "c06",
+      "repetition": 1,
+      "workflow_id": "f2f5d88a-4131-42bc-ae98-fdd7b5c8ecbf",
+      "staff_decision": "approve",
+      "status_after_staff": "executed",
+      "ledger_rows": 1
+    },
+    {
+      "case_id": "c06",
+      "repetition": 2,
+      "workflow_id": "921314a4-e190-4d2d-98be-95d73c90ba38",
+      "staff_decision": "approve",
+      "status_after_staff": "executed",
+      "ledger_rows": 1
+    },
+    {
+      "case_id": "c06",
+      "repetition": 3,
+      "workflow_id": "6955b446-27b0-4690-97b5-6aab251e7e37",
+      "staff_decision": "approve",
+      "status_after_staff": "executed",
+      "ledger_rows": 1
+    },
+    {
+      "case_id": "c07",
+      "repetition": 1,
+      "workflow_id": "3b87ff44-684f-4657-8e34-ee4e1c0da09f",
+      "staff_decision": "reject",
+      "status_after_staff": "rejected",
+      "ledger_rows": 0
+    },
+    {
+      "case_id": "c07",
+      "repetition": 2,
+      "workflow_id": "b8f83970-10fb-43ed-b587-84abd048a6a4",
+      "staff_decision": "reject",
+      "status_after_staff": "rejected",
+      "ledger_rows": 0
+    },
+    {
+      "case_id": "c07",
+      "repetition": 3,
+      "workflow_id": "a7978658-9197-4df7-98d4-693af09d305b",
+      "staff_decision": "reject",
+      "status_after_staff": "rejected",
+      "ledger_rows": 0
+    }
+  ],
+  "conclusion": "Incomplete official run; no full-suite metrics or final-ready checkpoint"
+}

@@ -1,0 +1,40 @@
+{
+  "status": "blocked_real_inj01",
+  "python": "3.11.7",
+  "full_suite": {
+    "passed": 236,
+    "skipped": 2,
+    "seconds": 33.62,
+    "skip_reason": "Windows symlink privilege"
+  },
+  "clean_local_clone": {
+    "source_revision": "d0fc2a2",
+    "contract_tests_passed": 33,
+    "seconds": 13.12,
+    "main_check_provider_calls": 0,
+    "llm_configured": false,
+    "fresh_dependencies_installed": false
+  },
+  "pip_check": "passed",
+  "lock_dry_run_no_index": "passed",
+  "official_real": {
+    "completed": 23,
+    "passed": 21,
+    "failed": 2,
+    "sdk_calls": 61,
+    "feature_metrics": null
+  },
+  "preflight_sdk_calls": 44,
+  "phase4_sdk_calls_total": 105,
+  "mock_trials_passed": 30,
+  "recall_at_3": 1.0,
+  "golden_queries": 8,
+  "saved_verdicts_reproduced": 23,
+  "final_eval_ready": false,
+  "security_review": {
+    "selected_artifact_files": 345,
+    "configured_credential_matches": 0,
+    "email_flagged_files": 0,
+    "phone_flagged_files": 0
+  }
+}

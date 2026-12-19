@@ -475,7 +475,7 @@ def run_suite_with_factory(
 ) -> tuple[Path, dict]:
     if mode not in {"mock", "real"}:
         raise ValueError("Expected mock or real mode")
-    if k < 3:
+    if k < 1 or (k < 3 and case_ids is None):
         raise ValueError("k must be >= 3")
     if max_provider_calls < 1:
         raise ValueError("Provider call budget must be positive")

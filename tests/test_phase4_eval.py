@@ -10,16 +10,17 @@ from eval.compare import compare
 from eval.runner import run_suite_with_factory
 
 
-def test_focused_smoke_never_claims_official_metrics(tmp_path):
+@pytest.mark.parametrize("k", [1, 3])
+def test_focused_smoke_never_claims_official_metrics(tmp_path, k):
     out, summary = run_suite_with_factory(
-        mode="mock", k=3, label="focused", settings=Settings(_env_file=None, runs_dir=tmp_path),
+        mode="mock", k=k, label="focused", settings=Settings(_env_file=None, runs_dir=tmp_path),
         case_ids=frozenset({"c01"}),
     )
     assert summary["purpose"] == "focused_smoke"
-    assert summary["counts"] == {"passed": 3}
+    assert summary["counts"] == {"passed": k}
     assert summary["feature_metrics"] is None
     progress = json.loads((out / "progress.json").read_text())
-    assert progress["completed_trials"] == 3
+    assert progress["completed_trials"] == k
     assert progress["active_trial"] is None
 
 

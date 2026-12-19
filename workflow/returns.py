@@ -76,6 +76,16 @@ class ReturnWorkflow:
         self._audit(request, context, "request_return", "success", call_id)
         return state
 
+    def pending_request(self, workflow_id: str) -> ReturnRequest:
+        """Host-only review accessor. Never register as an LLM tool."""
+        if not self.business_path.is_file():
+            raise TechCareError(ErrorCode.NOT_FOUND, "Workflow does not exist")
+        with self._db() as db:
+            state = self._readback(db, self._row(db, workflow_id))
+            if state.status != WorkflowStatus.PENDING:
+                raise TechCareError(ErrorCode.CONFLICT, "Workflow is not pending")
+            return state.request
+
     def resume(self, workflow_id: str, decision: ApprovalDecision) -> WorkflowState:
         # A missing workflow has no trusted customer/session metadata to audit.
         if not self.business_path.is_file():

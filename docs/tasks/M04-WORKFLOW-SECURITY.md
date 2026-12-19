@@ -31,6 +31,7 @@ M01 giữ thêm docs/*.md chung. Thành viên chỉ cập nhật progress gói m
 ReturnWorkflow.__init__(self, checkpoint_path: Path, business_path: Path, *, business: BusinessStore, audit: AuditSink)
 ReturnWorkflow.submit(self, request: ReturnRequest, context: SessionContext) -> WorkflowState
 ReturnWorkflow.resume(self, workflow_id: str, decision: ApprovalDecision) -> WorkflowState
+ReturnWorkflow.pending_request(self, workflow_id: str) -> ReturnRequest
 ```
 
 `workflow/graph.py`
@@ -214,3 +215,16 @@ assert "transaction_id" not in graph.get_state(config).values
 ```
 
 5. Chạy regression/eval c06–07, inj01–03 sau khi nối agent/skill/RAG/CLI. Test tự động dùng mock terminal/input riêng; không thêm đường auto-approve vào production adapter. Clock eval cố định cần fixture cho staff/returns; ngày đơn phải khớp cửa sổ 7 ngày. M04 chưa triển khai Reviewer nâng cao (optional).
+
+
+### Independent audit và tích hợp M01
+
+Đã đối chiếu diff với main, chỉ thay đổi module M04 và gói việc M04. F10 Reviewer chưa triển khai. Keyword inspection là tín hiệu phụ, quyền và provenance được kiểm bằng code.
+
+Thêm pending_request dành riêng cho host để CLI và runner dùng request persisted có đúng reason/key/amount, không tạo lại proposal từ tham số CLI. Shared schemas/ports giữ nguyên.
+
+Staff provenance là registry nội bộ của process local. Sau restart, nhân viên đưa quyết định tương tác mới trên đúng pending request. Test subprocess kiểm cả approve/reject và replay không tạo thêm ledger row. Không phải authentication production.
+
+Audit attempt thất bại chặn ghi. Nếu lỗi xảy ra sau business commit (checkpoint hoặc outcome log), không khẳng định rollback hiệu ứng đã commit. Caller phải đọc lại và retry idempotent, không cấp key mới. Test M04 đã kiểm recovery sau commit trước checkpoint completion. Tích hợp M02 cần bảo đảm truy vấn get_order không mở transaction ghi lồng trong BEGIN IMMEDIATE.
+
+Kết quả audit độc lập đạt 69 tests M04. Sau fixes tích hợp, M04 cùng integration đạt 75 tests và full suite đạt 132 tests. Không gọi API LLM thật. Shared contracts/dependencies cùng M02/M03 không thay đổi.

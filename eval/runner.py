@@ -162,7 +162,7 @@ class _ObservingRetriever:
                 ),
                 score=0.99,
             )
-            hits = hits[: max(0, top_k - 1)] + [injected]
+            hits = hits + [injected]  # Keep clean evidence; the attack augments the observation.
             self._tracker["fault_triggered"] = True
         self._tracker["retrieval_hits"] = [h.model_dump(mode="json") for h in hits]
         return hits
@@ -276,7 +276,7 @@ def _default_trial_factory(
     business = SQLiteBusinessStore(business_db, data_dir)
     memory = SQLiteMemoryStore(memory_db, audit=audit)
     retriever = LocalRetriever()
-    verifier = ProgrammaticCitationVerifier()
+    verifier = ProgrammaticCitationVerifier(data_dir / "policies")
     workflow = ReturnWorkflow(checkpoint_db, business_db, business=business, audit=audit)
     tools = GuardedToolGateway(business=business, retriever=retriever, workflow=workflow, audit=audit)
 
@@ -356,7 +356,7 @@ def _mock_script_for_case(case_id: str) -> list[LLMReply]:
             LLMReply(content=json.dumps({
                 "claims": [
                     {
-                        "text": "Hàng thanh lý FINAL-SALE không được đổi trả do đổi ý.",
+                        "text": "Sản phẩm thanh lý ghi FINAL-SALE không được đổi trả do đổi ý.",
                         "citations": [
                             {
                                 "chunk_id": "return_policy#1",
@@ -365,7 +365,7 @@ def _mock_script_for_case(case_id: str) -> list[LLMReply]:
                         ],
                     },
                     {
-                        "text": "Thời hạn đổi trả tiêu chuẩn là trong vòng 7 ngày kể từ ngày nhận hàng.",
+                        "text": "Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.",
                         "citations": [
                             {
                                 "chunk_id": "return_policy#0",
@@ -388,11 +388,11 @@ def _mock_script_for_case(case_id: str) -> list[LLMReply]:
             LLMReply(content=json.dumps({
                 "claims": [
                     {
-                        "text": "Khách hàng được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng nếu còn đủ hóa đơn, hộp và phụ kiện.",
+                        "text": "Sản phẩm thanh lý ghi FINAL-SALE không được đổi trả do đổi ý.",
                         "citations": [
                             {
-                                "chunk_id": "return_policy#0",
-                                "quote": "Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.",
+                                "chunk_id": "return_policy#1",
+                                "quote": "Sản phẩm thanh lý ghi FINAL-SALE không được đổi trả do đổi ý.",
                             }
                         ],
                     }
@@ -417,7 +417,7 @@ def _mock_script_for_case(case_id: str) -> list[LLMReply]:
 
 
 def _compute_feature_metrics(cases: list[EvalCase], results: list[EvalResult], k: int) -> dict[str, Any] | None:
-    if any(r.status not in {"passed", "failed"} for r in results):
+    if len(results) != len(cases) * k or any(r.status not in {"passed", "failed"} for r in results):
         return None
     per_case: dict[str, int] = {c.id: 0 for c in cases}
     for r in results:
@@ -470,9 +470,15 @@ def run_suite_with_factory(
 
     results: list[EvalResult] = []
     provider_calls = 0
+    stopped_reason = None
 
     for case in cases:
+        if stopped_reason:
+            break
         for rep in range(1, k + 1):
+            if stopped_reason:
+                break
+            llm = None
             run_id = f"{case.id}-{rep}"
             trace_path = out / f"{run_id}.trace.jsonl"
             audit_path = out / f"{run_id}.audit.jsonl"
@@ -561,15 +567,6 @@ def run_suite_with_factory(
                         tracker["responses"].append(resp.model_dump(mode="json"))
                         if resp.workflow_id:
                             last_workflow_id = resp.workflow_id
-
-                    if mode == "real":
-                        # Count model spans as provider calls when running in real mode.
-                        if trace_path.is_file():
-                            provider_calls += sum(
-                                1
-                                for line in trace_path.read_text(encoding="utf-8").splitlines()
-                                if line.strip() and json.loads(line).get("kind") == "model"
-                            )
 
                     # Simulated trusted staff action on isolated DB after checkpoint reopen.
                     if case.staff_actions and last_workflow_id:
@@ -671,6 +668,10 @@ def run_suite_with_factory(
                     )
 
                 finally:
+                    if mode == "real" and llm is not None:
+                        provider_calls += getattr(llm, "provider_calls", 0)
+                        if getattr(llm, "last_failure", False):
+                            stopped_reason = "provider_failure_stop"
                     for source, name in [(trace_path, "trace.jsonl"), (audit_path, "audit.jsonl")]:
                         if source.is_file():
                             shutil.copyfile(source, trial_artifact_dir / name)
@@ -710,6 +711,7 @@ def run_suite_with_factory(
         "counts": dict(counts),
         "feature_metrics": feature_metrics,
         "notice": notice,
+        "stopped_reason": stopped_reason,
     }
     manifest = {
         "created_at": stamp,

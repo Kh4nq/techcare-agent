@@ -61,6 +61,8 @@ class OpenAICompatibleClient:
     def __init__(self, settings: Settings):
         self.settings = settings
         self._client: Any | None = None
+        self.provider_calls = 0
+        self.last_failure = False
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -85,6 +87,7 @@ class OpenAICompatibleClient:
         try:
             client = self._get_client()
         except Exception:
+            self.last_failure = True
             raise TechCareError(ErrorCode.INTERNAL, "Unable to initialize LLM client") from None
 
         kwargs: JsonObject = {
@@ -113,14 +116,18 @@ class OpenAICompatibleClient:
             OpenAIError = Exception  # type: ignore[assignment]
 
         try:
+            self.provider_calls += 1
             response = client.chat.completions.create(**kwargs)
         except (APITimeoutError, TimeoutError):
+            self.last_failure = True
             raise TechCareError(ErrorCode.TIMEOUT, "LLM provider request timed out") from None
         except OpenAIError:
+            self.last_failure = True
             raise TechCareError(ErrorCode.INTERNAL, "LLM provider request failed") from None
         except TechCareError:
             raise
         except Exception:
+            self.last_failure = True
             raise TechCareError(ErrorCode.INTERNAL, "Unexpected LLM client failure") from None
 
         choices = getattr(response, "choices", None)

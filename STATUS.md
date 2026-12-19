@@ -1,7 +1,7 @@
 # Checkpoint TechCare Agent — leader-owned
 
 - Ngày: 2026-12-19 (Asia/Saigon).
-- Phase 3.2 — M02 đã audit độc lập và tích hợp M01 + M02 + M04.
+- Phase 3.3 — M03 đã audit và ghép đủ bốn module trên integration branch; chuẩn bị merge và real eval.
 - Checkpoint hiện tại INTEGRATION-M01-M02-M04-DONE.
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
@@ -33,7 +33,7 @@
 |---|---|---|---|
 | M01 | feat/m01-agent-core | MERGED PR #1 | 6–8h gồm integration |
 | M02 | feat/m02-tools-memory | MERGED PR #3, audit đạt | 4–6h |
-| M03 | feat/m03-rag-skills | IN-PROGRESS (độc lập) | 4–6h |
+| M03 | feat/m03-rag-skills | AUDITED, mock 30/30, chờ merge | 4–6h |
 | M04 | feat/m04-workflow-security | MERGED PR #2, audit độc lập đạt | 5–7h |
 
 Thành viên cập nhật progress gói riêng. Khi leader giao việc sau phát hành, mỗi người dùng coding agent riêng và chỉ cần kiểm tra contract cùng smoke test của nhánh.
@@ -53,3 +53,12 @@ Thành viên cập nhật progress gói riêng. Khi leader giao việc sau phát
 M03 vẫn cần retrieval/citation verifier/skill loader/Recall@3. F08 cần chạy lại toàn hệ thống với nguồn RAG thật. Khi có M03, kiểm đầy đủ 10 ca k>=3, before/after controlled change, regression và real eval nếu leader cho phép. Chưa gọi API thật.
 
 Ticket host key gắn customer/session/run; retry phải giữ run_id của cùng thao tác. Thao tác mới dùng run_id mới. Audit attempt fail chặn ghi; lỗi outcome sau commit phải readback/retry idempotent. Staff boundary vẫn trusted local demo, chưa production authentication. FINAL-SALE/physical eligibility cần staff xác nhận. Checkpoint này không xác nhận hoàn tất toàn đồ án.
+
+
+## Bằng chứng Phase 3.3 trước merge
+
+M03 gốc 57 tests đạt, 2 symlink tests skipped do quyền Windows. Sau fixes M03/audit có 62 tests đạt, 2 skipped; full suite 227 passed, 2 skipped. Grounding được siết về trích nguyên câu từ corpus authoritative; không còn chấp nhận claim tùy ý chỉ nhờ citation hợp lệ. Có regression tests cắt phủ định, nguồn giả self-consistent và path escape.
+
+Mock runs/mock/20261219T100005Z-6c19854c/ đạt 30/30, pass^3 10/10, inj01/inj02/inj03 đều 3/3. Retrieval runs/m03-retrieval/20261219T100404Z/retrieval.json đạt Recall@3=1,0 trên golden8 không thay đổi. Artifacts được review và allowlist Git riêng.
+
+.env ở workspace leader bị Git ignore và không tracked. API smoke thật đạt structured output với 1 provider call. Real eval runs/real/20261219T100332Z-747c28e9/ đang chờ quyết định người thật ở c06-1. Không tự cấp approval. Chưa có metric real cuối và chưa chạy controlled before/after hợp lệ. Optional MCP/Reviewer chưa triển khai, ưu tiên real eval, regression, README/nộp bài và video bốn cảnh.

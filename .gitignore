@@ -37,3 +37,13 @@ runs/*
 # M01 selectively allows reviewed run files under runs/ before submission.
 evidence/*
 !evidence/README.md
+
+# Reviewed full-system mock evidence; raw/new runs stay ignored.
+!runs/mock/
+runs/mock/*
+!runs/mock/20261219T100005Z-6c19854c/
+!runs/mock/20261219T100005Z-6c19854c/**
+!runs/m03-retrieval/
+runs/m03-retrieval/*
+!runs/m03-retrieval/20261219T100404Z/
+!runs/m03-retrieval/20261219T100404Z/**

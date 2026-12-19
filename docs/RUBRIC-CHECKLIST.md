@@ -4,27 +4,27 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 
 | Mục | Owner | Implementation / test | Evidence cần | Hiện tại |
 |---|---|---|---|---|
-| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | TODO |
-| F02 0,75 | M01/M02 | business/gateway/loop | c01,c02, timeout/repeat/budget | TODO |
-| F03 0,75 | M02 | sqlite memory, process reopen | c03 fact/source/date | TODO |
-| F04 0,75 | M02/M04 | ticket/contract/idempotency | c04 one ticket + audit | TODO |
-| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | Specs/plumbing |
-| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | TODO |
-| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Pause/reject scaffold |
-| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Guard scaffold |
-| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | 30 not_implemented |
-| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | Specs |
+| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | Đã kiểm tests/mock, real eval pending |
+| F02 0,75 | M01/M02 | business/gateway/loop | c01,c02, timeout/repeat/budget | Đã kiểm tests/mock, real eval pending |
+| F03 0,75 | M02 | sqlite memory, process reopen | c03 fact/source/date | Đã kiểm tests/mock, real eval pending |
+| F04 0,75 | M02/M04 | ticket/contract/idempotency | c04 one ticket + audit | Đã kiểm tests/mock, real eval pending |
+| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | Mock c06 đã kiểm skill + workflow |
+| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | Đã kiểm tests/mock, real eval pending |
+| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Approve/reject, restart và ledger thật đã kiểm |
+| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Ba injection 3/3 mock + adversarial tests |
+| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | 30/30 mock, real pending |
+| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | 3/3 mỗi injection trong mock |
 | E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Pending |
 | README/video 1,0 | M01/all | README, DEMO | fresh clone + <=3min video đủ 4 cảnh | Docs; video pending |
 | A09 0,5 | M02/M01 | optional MCP | actual transport call trace | Deferred |
 | A10 0,5 | M04/M01/M03 | optional Reviewer/handoff | wrong policy blocked, staff handoff | Deferred |
 | D01/D02 | M02/M03 | fixtures/validator | 20 orders,10 products,6 docs | Scaffold validated |
-| D03/D04 | M02/M03/M04 | policy-only RAG, fake ledger | ingestion/no-network tests | Business TODO |
+| D03/D04 | M02/M03/M04 | policy-only RAG, fake ledger | ingestion/no-network tests | Real SQLite và policy-only index đã kiểm |
 | S01 | All/M01 | ignore/scan/sanitize | clean release files/logs/history | Ignore chuẩn bị; release pending |
-| S02 | M01 | GitHub | Link repo theo kênh lớp | Chờ phát hành |
-| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | Chờ tích hợp |
-| S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | Khung chạy |
-| S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | Chờ tích hợp |
+| S02 | M01 | GitHub | Link repo theo kênh lớp | Repo private đã phát hành |
+| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | Đã ghép, real/final submission pending |
+| S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | 30/30 mock và artifact đã lưu |
+| S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | Đã ghép, real/final submission pending |
 | S06 | M01 | docs/DEMO.md | Video ≤3 phút đủ bốn cảnh | Chưa quay |
 
 ## Điều kiện nộp bài do M01 kiểm sau tích hợp
@@ -38,3 +38,4 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 - [ ] Kết quả đã duyệt trong runs/, README khớp đúng artifact.
 - [ ] Video <=3 phút đủ 4 cảnh; tên/MSSV/link repo/video đầy đủ.
 - [ ] Leader duyệt commit/publish/merge; thành viên không merge thẳng main.
+\nPhase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidence real eval, controlled before/after, README cuối và video trước nghiệm thu. Không cộng điểm nâng cao khi chưa triển khai.\n

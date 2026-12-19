@@ -2,7 +2,7 @@
 
 Helpdesk Agent cho cửa hàng điện tử và phụ kiện máy tính **hư cấu**, đồ án Agentic Engineering của 4 sinh viên HCMUS. Không doanh nghiệp/khách hàng/giao dịch thật.
 
-**Bản khởi đầu cho bốn nhánh phát triển.** Các tính năng nghiệp vụ còn TODO. Xem [trạng thái](STATUS.md) và [phạm vi kiểm tra](docs/VALIDATION.md).
+**Bốn module đã được ghép và kiểm bằng mock end-to-end.** Câu trả lời chính sách dùng nguyên câu từ nguồn và được code kiểm grounding. Đánh giá LLM thật còn đang thực hiện. Xem [trạng thái](STATUS.md) và [phạm vi kiểm tra](docs/VALIDATION.md).
 
 ## Bắt đầu khi leader gửi link và giao việc
 
@@ -99,11 +99,15 @@ techcare-agent/
 
 ## Eval, kết quả và giới hạn
 
-Scaffold evidence xem docs/VALIDATION.md, không là 8 feature results. Mock plumbing đã chạy 10x3, tất cả **not_implemented**. **Real eval, Recall@3, pass^k, baseline/after/regression đều PENDING**. Không có paid/model calls hoặc metric chất lượng đã đo.
+Full suite trước merge M03 đạt **227 passed, 2 skipped**. Hai tests symlink cần quyền Windows, kiểm containment bằng path resolution vẫn có regression tests chạy được.
+
+Mock eval 10 case × k=3 đạt **30/30**, pass^3 = **10/10**. Cả ba injection case đạt **3/3**. [Summary mock](runs/mock/20261219T100005Z-6c19854c/summary.json) và [kết quả từng trial](runs/mock/20261219T100005Z-6c19854c/results.jsonl) là bằng chứng integration với ScriptedLLM, không phải chất lượng model thật.
+
+[Recall@3](runs/m03-retrieval/20261219T100404Z/retrieval.json) = **1,0 trên 8 câu**, BM25 với 12 chunks. Real evaluation và controlled before/after chưa được kết luận. Xem STATUS cho tiến độ mới nhất.
 
 [Protocol eval](docs/EVALUATION.md) có case/state/fault/oracle, k>=3, seed42 và clock feature eval cố định, separate mock/real. Three injection surfaces: RAG/tool/user giả admin. Raw runs ignore; khi nộp leader sanitize, mở đúng Git exceptions cho artifact đã duyệt **trong runs/** và giữ README khớp số liệu.
 
-Graph scaffold pause/reject thật, positive staff/ledger effect chưa có. CLI identity/staff chỉ demo local, chưa production auth. Structural citation verification không tự chứng minh entailment. MCP/Reviewer là hai mục nâng cao được giao owner nhưng chưa thêm dependency. Endpoint/model/quota, tên/MSSV, URL repo/giờ nộp/video còn chờ leader, không cản setup/mock.
+Workflow có SQLite checkpoint, staff approval và bút toán giả lập được kiểm bằng tests process restart/replay. CLI identity/staff chỉ demo local, chưa production auth. Verifier chỉ cho xuất claim trích nguyên câu từ corpus gốc, không hỗ trợ paraphrase tự do. MCP/Reviewer là hai mục nâng cao được giao owner nhưng chưa thêm dependency. Endpoint/model/quota, tên/MSSV, URL repo/giờ nộp/video còn chờ leader, không cản setup/mock.
 
 Tích hợp: M02, M03 và M04 làm song song qua ports -> M01 lookup/loop -> memory/ticket/policy/skill -> trusted workflow/audit/injection -> mock/real được phép + retrieval/before-after -> README/video. Chừa >=2h cuối, advanced sau mandatory. [Video outline](docs/DEMO.md) đủ 4 cảnh <=3 phút; [checklist](docs/RUBRIC-CHECKLIST.md) giữ mọi mục và điểm phạt.
 
@@ -114,4 +118,4 @@ Tích hợp: M02, M03 và M04 làm song song qua ports -> M01 lookup/loop -> mem
 .\.venv\Scripts\python.exe -m eval.runner --mode mock --k 3
 ```
 
-Hiện eval trả exit 1 với 30 lượt chưa triển khai. Chat, staff, retrieval và real eval còn TODO, trả exit 2. Khi tích hợp xong, M01 cấu hình API cục bộ theo .env.example nếu được phép chạy thật. Giữ credentials ngoài repo và log.
+Mock eval hoàn chỉnh trả exit 0 khi 30 lượt đạt. CLI chat dùng --script hoặc cấu hình thật. Staff cần terminal tương tác và --workflow-id, không tự duyệt qua flag. Retrieval chạy bằng python -m eval.retrieval. Khi tích hợp xong, M01 cấu hình API cục bộ theo .env.example nếu được phép chạy thật. Giữ credentials ngoài repo và log.

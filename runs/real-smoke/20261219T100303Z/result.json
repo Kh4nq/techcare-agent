@@ -1,0 +1,7 @@
+{
+  "mode": "real",
+  "purpose": "structured_output_smoke",
+  "status": "passed",
+  "intent": "order_lookup",
+  "provider_calls": 1
+}

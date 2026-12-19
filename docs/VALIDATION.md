@@ -56,3 +56,11 @@ PR #1 merge 8675bf8e8dae10af503e9feff3f9f4da1e5e81c8; PR #2 merge 0b651a50eec931
 PR #3 merge commit 3b33f5b26f77221844461e0f249405917f695cf9, fixes bc80966/b360598, giữ contributor history. M02 independent 27 tests đạt, M02/audit/integration 33 tests đạt. Full suite trước merge 164 tests, sau merge 164 tests đạt trong 37.22s. main.py check đạt, không có provider call.
 
 Kiểm thực tế concurrency seed/ticket/memory, memory trong interpreter mới, approval với M02 order DB và M04 ledger/checkpoint. Mock-only M03 giúp 30 E2E trials đạt trên real stores/workflow. Khi dùng M03 stub hiện tại, 18 trial đạt và 12 not_implemented, feature_metrics=null. Không có metric chất lượng LLM.
+
+## Phase 3.3 sau merge M03
+
+PR #4 merge e747b4cf3c60e94331b7647234a6f52647dbcf0b; M03 độc lập sau fixes 62 passed/2 skipped. Post-merge ban đầu 227 passed/2 skipped, sau offline fixes real-found **230 passed/2 skipped in 38.16s**. Hai skip cần symlink privilege Windows; path-containment tests mô phỏng vẫn chạy. Mock sau fixes 30/30 (10 ca x k=3, ba injection mỗi ca 3/3). Recall@3=1,0 trên golden8/12 chunks. Không đổi contracts/dependencies/datasets.
+
+Real smoke 1 call đạt; partial real 15 trials (9 passed,6 failed), 52 model spans, final SDK counter không có. C03 memory và c04 ticket đã sửa offline, chưa có rerun real. C06 sai intent; manual human approval riêng thực thi một ledger row, không dùng thay kết quả oracle. Traces/audits/evidence ở runs/real/20261219T100332Z-747c28e9/. Trước khi stage đã scan 236 artifact files, không match configured key hoặc mẫu credential/private key; SQLite/venv/.env/references vẫn ignored.
+
+Chưa có official real 30-trial summary, real injection results, controlled before/after, video hoặc xác nhận submission hoàn tất.

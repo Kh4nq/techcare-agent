@@ -1,0 +1,16 @@
+{
+  "mode": "real",
+  "status": "incomplete",
+  "label": "full-system-real",
+  "k": 3,
+  "case_count": 10,
+  "completed_trials": 15,
+  "source_commit": "c93280986ddf647abb5574eb02bd9af45d1ad87b",
+  "integrated_merge_commit": "e747b4cf3c60e94331b7647234a6f52647dbcf0b",
+  "seed": 42,
+  "model": "Qwen-27B",
+  "output_format": "json_schema",
+  "provider_calls_final": null,
+  "observed_model_spans": 52,
+  "notice": "Interrupted run, not an official complete evaluation. SDK final counter unavailable. Manual staff resume is separate from trial scoring."
+}

@@ -15,7 +15,7 @@ Helpdesk Agent cho cửa hàng điện tử và phụ kiện máy tính **hư c�
 
 ## Cài đặt và tái lập
 
-Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
+Repo public: có thể clone mà không cần được cấp quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
 
 ```powershell
 git clone https://github.com/Kh4nq/techcare-agent.git

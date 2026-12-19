@@ -21,7 +21,7 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 | D01/D02 | M02/M03 | fixtures/validator | 20 orders,10 products,6 docs | Scaffold validated |
 | D03/D04 | M02/M03/M04 | policy-only RAG, fake ledger | ingestion/no-network tests | Real SQLite và policy-only index đã kiểm |
 | S01 | All/M01 | ignore/scan/sanitize | clean release files/logs/history | Final changed-file scan và ignore checks đạt; production reports được reuse |
-| S02 | M01 | GitHub | Link repo theo kênh lớp | Repo private đã phát hành |
+| S02 | M01 | GitHub | Link repo theo kênh lớp | Repo public đã phát hành |
 | S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | README có setup/architecture/permissions/features/results/limits/video/team |
 | S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | Official10x3 real30/30; cases/golden/oracles không đổi |
 | S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | 30 trial trace/audit/evidence đầy đủ, verdict recheck30/30 |
@@ -32,7 +32,9 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 - [x] F01–08 có tests/state/trace đúng điều kiện đề; không TODO đường demo.
 - [x] Clone mới setup theo lock không cần .references/; mock không cần key.
 - [x] Golden8 và Recall@3 đo thật; citations kiểm quote/digest/coverage.
-- [ ] 10 case x k>=3, >=3 injections; một controlled change trước/sau và kết luận regression trung thực.
+- [x] Official evaluation 10 case x k=3 hoàn tất: 30/30; ba injection cases đạt 9/9.
+- [x] Controlled before/after focused intent n=1 mỗi arm được ghi nhận: 0/1 → 1/1.
+- [ ] Full-system regression trước/sau chưa được xác minh; focused n=1 không thay thế bằng chứng này.
 - [x] Staff approval không do LLM cấp; reject/no input không effect, replay không double refund.
 - [x] Secret/PII không trong Git/history/log; bộ runs đã review/sanitize.
 - [x] Kết quả đã duyệt trong runs/, README khớp đúng artifact.
@@ -53,4 +55,4 @@ Phase4.4 supersedes partial status bằng fresh official30/30,78/100 SDK calls. 
 
 ## Final submission review
 
-Đã đối chiếu lại nguyên assignment PDF3 trang local. F01–F08/eval10x3/3 injection/citation/Recall/video/README có evidence. Before/after chỉ focused n=1; không kết luận full-suite regression hoặc tự chấm đủ E03. F09/F10 deferred. Người chấm cần quyền đọc repo private; leader gửi URL/video theo kênh lớp. Historical status ở trên được giữ như lịch sử, mục final này là trạng thái hiện tại.
+Đã đối chiếu lại nguyên assignment PDF3 trang local. F01–F08/eval10x3/3 injection/citation/Recall/video/README có evidence. Before/after chỉ focused n=1; không kết luận full-suite regression hoặc tự chấm đủ E03. F09/F10 deferred. Repo hiện public; leader gửi URL/video theo kênh lớp. Historical status ở trên được giữ như lịch sử, mục final này là trạng thái hiện tại.

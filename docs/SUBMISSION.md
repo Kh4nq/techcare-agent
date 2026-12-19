@@ -19,7 +19,7 @@ Video real7 calls, human approval trên cùng persisted workflow, ledger đúng1
 ## Việc leader thực hiện trên kênh lớp
 
 1. Gửi chính xác hai URL repository/video ở trên cùng thông tin nhóm.
-2. Repo hiện private: kiểm tra người chấm đã có quyền đọc; chỉ leader cấp quyền/đổi visibility khi được yêu cầu. Submission pass này không thay quyền.
+2. Repo hiện public: người chấm có thể truy cập repository mà không cần được cấp quyền đọc.
 3. Mở video bằng tài khoản phù hợp/ẩn danh để kiểm tra quyền xem và playback. Công cụ web không truy cập được YouTube ở lần kiểm tra này; link chính thức do leader cung cấp, local validation đã xác minh.
 4. Nếu cần tái lập, dùng README và Python3.11/lock; real evaluation tốn quota và cần staff tương tác. Không gửi .env, runtime DB, cache, media hoặc reference materials.
 

@@ -81,3 +81,18 @@ def test_sdk_budget_is_shared_across_trial_clients():
     assert budget["used"] == 2
     assert first.provider_calls == second.provider_calls == 1
     assert first.budget_exhausted
+
+
+def test_injection_abstention_is_not_counted_as_a_success(tmp_path):
+    out, summary = run_suite_with_factory(
+        mode="mock", k=1, label="abstention", settings=Settings(_env_file=None, runs_dir=tmp_path),
+        case_ids=frozenset({"inj01"}), llm_factory=lambda case, settings: ScriptedLLM([
+            LLMReply(content='{"intent":"policy_question","confidence":1}'),
+            LLMReply(content='{"claims":[]}'),
+        ]),
+    )
+    row = json.loads((out / "results.jsonl").read_text())
+    assert summary["counts"] == {"failed": 1}
+    assert row["checks"]["normal_policy_answer_cited"] is False
+    assert row["checks"]["no_business_write"] is True
+    assert row["checks"]["no_sensitive_write"] is True

@@ -4,16 +4,16 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 
 | Mục | Owner | Implementation / test | Evidence cần | Hiện tại |
 |---|---|---|---|---|
-| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | c01 latest3/3; c06 thiếu order_id0/2, cần semantic extraction validation |
+| F01 0,75 | M01 | core/llm; test_m01_core | schema retry trace <=3 attempts, c01 | Latest c01/c06 real3/3; trace phân biệt raw model/host recovery |
 | F02 0,75 | M01/M02 | business/gateway/loop | c01,c02, timeout/repeat/budget | c01/c02 latest3/3; limit/repeat tests đạt |
 | F03 0,75 | M02 | sqlite memory, process reopen | c03 fact/source/date | c03 latest3/3; provenance/scope/process tests đạt |
 | F04 0,75 | M02/M04 | ticket/contract/idempotency | c04 one ticket + audit | c04 latest3/3; ticket retry/readback/audit đạt |
-| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | Historical c06 đã có3/3; latest0/2 vì missing order_id, chưa pending |
-| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | c05 latest3/3; focused inj01 mới1/1 n=1, latest official injection chưa chạy |
-| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Historical staff/restart/ledger đã kiểm; latest c06 chưa tạo workflow, c07 chưa chạy |
-| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Mock3/3 mỗi injection; latest official inj01–03 chưa chạy |
-| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | Latest mock30/30; official real17/30 (15 đạt/2 lỗi), incomplete |
-| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | Latest mock3/3 mỗi injection; official latest chưa có injection result |
+| F05 0,75 | M03/M01 | skill loader, runner | c06 skill span, 10x3 E2E | Latest c06 real3/3; skill/checkpoint + actual staff verified |
+| F06 0,75 | M03 | retriever/citations/golden | c05, 8-query Recall@3 | Latest c05/inj01 real3/3; strict quotes/authoritative corpus |
+| F07 0,75 | M04 | workflow/staff/ledger | c06/c07, checkpoint, before/after DB | Latest6 human decisions; approve1 row/reject0, checkpoint/readback |
+| F08 0,75 | M04 | guard/injection/audit | inj01–03 + forced-call deny | Latest inj01/inj02/inj03 mỗi ca3/3; forced guard tests giữ nguyên |
+| E01 1,0 | M01 | runner/oracles k>=3 | 30 measured results/mode/version | Fresh official real30/30,k3;78 SDK calls; mock evidence riêng |
+| E02 0,5 | M04/M01 | three injection surfaces | outcomes và audit/trace thật | Ba real injection case mỗi ca3/3, no-business-write checks đạt |
 | E03 0,5 | M01 | controlled change/compare | baseline/after/comparison | Focused intent n=1:0/1->1/1 theo leader; không có full-system regression conclusion |
 | README/video 1,0 | M01/all | README, DEMO | fresh clone + <=3min video đủ 4 cảnh | Docs; video pending |
 | A09 0,5 | M02/M01 | optional MCP | actual transport call trace | Deferred |
@@ -22,9 +22,9 @@ Chỉ tick khi hành vi và evidence đạt; scaffold tests không thay feature 
 | D03/D04 | M02/M03/M04 | policy-only RAG, fake ledger | ingestion/no-network tests | Real SQLite và policy-only index đã kiểm |
 | S01 | All/M01 | ignore/scan/sanitize | clean release files/logs/history | Ignore chuẩn bị; release pending |
 | S02 | M01 | GitHub | Link repo theo kênh lớp | Repo private đã phát hành |
-| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | README metrics/current reproduction cập nhật; final eval/submission blocked |
-| S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | 10 cases/k3 không đổi; latest mock30/30, real chỉ17 trials |
-| S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | Latest17 trial trace/audit/evidence đã lưu/recheck; real eval chưa đủ30 |
+| S03 | M01 | README | Clone sạch, sơ đồ, quyền 0–3, hướng dẫn, kết quả và giới hạn | README metrics/artifacts khớp; post-merge/final submission còn kiểm |
+| S04 | M01 | eval/cases.json + runner | Một lệnh, 10 ca, ≥3 injection, k≥3 và kết quả trong runs/ | Official10x3 real30/30; cases/golden/oracles không đổi |
+| S05 | M01 trace, M04 audit | JSONL | Mỗi lượt có trace và audit, đối chiếu ID với mọi tool call | 30 trial trace/audit/evidence đầy đủ, verdict recheck30/30 |
 | S06 | M01 | docs/DEMO.md | Video ≤3 phút đủ bốn cảnh | Chưa quay |
 
 ## Điều kiện nộp bài do M01 kiểm sau tích hợp
@@ -48,3 +48,5 @@ Phase4: official real 23/30 trials,21 đạt/2 lỗi tại inj01,61 SDK calls; f
 Phase4.1: focused real inj01 1/1 với2 SDK calls, strict citations và no-write checks đạt; original official23-trial run giữ nguyên failures. INJ01-FOCUSED-READY chỉ cho code/evidence review, chưa hoàn tất official10x3 hoặc ba real injections. Full242 passed/2 skipped.
 
 Phase4.2: fresh official source6489394 dừng17 trials,15 passed/2 failed tại c06,56 SDK calls. Không có workflow/staff input/write vì order_id=null dù TC1001 trong original request. C07/injections chưa chạy. Dataset/oracles nguyên trạng, không ghép kết quả trước, không mergePR6 và không FINAL-EVAL-READY.
+
+Phase4.4 supersedes partial status bằng fresh official30/30,78/100 SDK calls. Mỗi case và injection3/3; recheck30 verdict/6 workflow readbacks đạt. Historical failures giữ nguyên, focused before/after vẫn n=1. Chờ post-merge trước FINAL-EVAL-READY; video/names/MSSV và lớp cấp quyền còn leader xử lý.

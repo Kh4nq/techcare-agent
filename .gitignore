@@ -116,3 +116,10 @@ runs/phase42-validation/*
 runs/phase43-classification/*
 !runs/phase43-classification/20261219T151734Z-807b85c2/
 !runs/phase43-classification/20261219T151734Z-807b85c2/**
+!runs/real/20261219T152549Z-d12c2e7b/
+!runs/real/20261219T152549Z-d12c2e7b/**
+
+!runs/phase44-validation/
+runs/phase44-validation/*
+!runs/phase44-validation/final/
+!runs/phase44-validation/final/**

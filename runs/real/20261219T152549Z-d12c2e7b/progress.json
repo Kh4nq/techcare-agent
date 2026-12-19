@@ -1,0 +1,10 @@
+{
+  "purpose": "official_evaluation",
+  "active_trial": null,
+  "completed_trials": 30,
+  "counts": {
+    "passed": 30
+  },
+  "provider_calls_completed_trials": 78,
+  "stopped_reason": null
+}

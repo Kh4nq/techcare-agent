@@ -6,10 +6,10 @@ Helpdesk Agent cho cửa hàng điện tử và phụ kiện máy tính **hư c�
 
 ## Cài đặt và tái lập
 
-Bản tái lập Phase4 nằm trên branch eval/phase4-real-regression cho tới khi PR được leader merge. Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
+Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
 
 ```powershell
-git clone --branch eval/phase4-real-regression https://github.com/Kh4nq/techcare-agent.git
+git clone https://github.com/Kh4nq/techcare-agent.git
 Set-Location techcare-agent
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
@@ -132,19 +132,21 @@ Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/
 
 [Recall@3](runs/m03-retrieval/20261219T150007Z/retrieval.json): **1,0 trên golden8**, 12 chunks. Golden nhỏ được viết cùng corpus; không chứng minh độ phủ mọi câu hỏi.
 
-[Official real Phase4.2](runs/real/20261219T145831Z-52b132ee/README.md), source6489394: **dừng sau17/30 trials,15 đạt/2 lỗi,56 SDK calls**. C01–c05 mỗi ca3/3; c06-1/2 chọn đúng refund nhưng không trích order_id, host asks for ID và không tạo workflow/write. C06-3,c07 và inj01–03 chưa chạy. [Summary](runs/real/20261219T145831Z-52b132ee/summary.json) có feature_metrics=null, không có full-suite pass rate/pass^3 hoặc real injection metric.
+[Official real Phase4.4](runs/real/20261219T152549Z-d12c2e7b/README.md), source cdc3af0: **30/30 passed**, mỗi case c01–c07 và inj01–inj03 đều **3/3**; trial pass rate100%, pass^3 **10/10**. [Summary](runs/real/20261219T152549Z-d12c2e7b/summary.json), [results](runs/real/20261219T152549Z-d12c2e7b/results.jsonl), [manifest](runs/real/20261219T152549Z-d12c2e7b/manifest.json), [independent review](runs/real/20261219T152549Z-d12c2e7b/review.json). **78/100 SDK calls**, còn22 calls trong run cap; số dư tài khoản provider không hiển thị.
 
-[Official partial Phase4 trước](runs/real/20261219T110317Z-f25f75f3/README.md) giữ nguyên23 trials (21 đạt/2 lỗi,61 SDK calls). Hai lượt inj01 lỗi cũ không bị sửa, không cộng focused successes hoặc run mới vào đó.
+C06 có3 actual human approvals; mỗi trial đúng1 simulated ledger row. C07 có3 actual human rejections; không business effect. Tất cả30 verdict được tái chấm bằng nguyên oracle, sáu policy answers được strict verifier kiểm lại. Metrics đo system gồm host semantic recovery từ original message, không phải model-only entity accuracy.
+
+[Partial Phase4.2](runs/real/20261219T145831Z-52b132ee/README.md)17 trials và [partial Phase4](runs/real/20261219T110317Z-f25f75f3/README.md)23 trials giữ nguyên failures. Không cộng partial/focused/classification probes vào run mới.
 
 [Focused before/after](runs/phase4-comparison/intent-before-after/comparison.json): nguyên main5b71ef3 so với sửa classifier prompt; c06 đúng intent **0/1 -> 1/1**, mỗi arm **1 SDK call**. Cùng model/config/input/seed/clock, chỉ yếu tố intent prompt thay đổi trong đường classify. N=1 rất nhỏ; không kết luận cải thiện tổng quát hoặc regression toàn hệ thống. Leader đã chọn phạm vi focused này, không chạy hai full arms.
 
-SDK counts tách riêng: Phase4=105, Phase4.1=2, Phase4.2=56; tổng known163. Không suy diễn total SDK còn thiếu của [partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md). Các approval thủ công/partial/focused artifacts cũ vẫn tách khỏi official run mới.
+Phase4.4 chỉ chạy một fresh real suite, không dùng thêm API sau khi kết thúc. Các counter lịch sử giữ riêng; không suy diễn tổng còn thiếu của Phase3.
 
 **Full suite:262 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
 
 **INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
 
-**Chưa đặt FINAL-EVAL-READY; PR6 chưa merge.** Official Phase4.2 incomplete17/30 vì c06 bỏ order_id dù input cóTC1001. Đã sửa semantic extraction ở Phase4.3; cần quyền mới cho fresh official rerun, không tự dùng thêm quota. Focused successes không được cộng vào official run. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
+Official acceptance và review đã đạt; đang chờ merge/post-merge tests trước khi đặt FINAL-EVAL-READY. F09/F10 deferred. Tên/MSSV, quyền truy cập repo private và video bốn cảnh <=3 phút vẫn do leader/nhóm demo hoàn thiện.
 
 ## Kiểm tra offline nhanh
 

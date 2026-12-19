@@ -1,7 +1,7 @@
 # Checkpoint TechCare Agent — leader-owned
 
 - Ngày: 2026-12-19 (Asia/Saigon).
-- Phase4.3 — deterministic original-message extraction đã kiểm focused; PR6 chưa merge.
+- Phase4.4 — fresh real30/30 và review đạt; đang chuẩn bị merge/post-merge validation.
 - Checkpoint hiện tại **C06-EXTRACTION-READY** (hai classification calls; official real/submission chưa hoàn tất).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
@@ -15,16 +15,16 @@
 | Đọc đề/rubric/submission | DONE Phase0 | Full assignment3 trang, REQUIREMENTS/REFERENCES |
 | Repo/Pydantic/DI/config/ownership | VALIDATED | 32 schema & 16 Protocol giữ nguyên v1; test_handoff/test_scaffold đạt |
 | D01/D02 fixtures | VALIDATED | 20 orders/10 products/5 customers/6 docs/1 seed fact |
-| F01 | VALIDATED tests/mock / REAL PARTIAL | Latest c01 real3/3, nhưng c06 bỏ order_id ở2 trial; semantic extraction check còn thiếu |
+| F01 | VALIDATED tests/real | Semantic original-ID recovery giữ scope; latest c01/c06 real3/3 |
 | F02 | VALIDATED mock M01+M02 | Lookup scoped, inventory, loop limits và gateway thực đã kiểm |
 | F03 | VALIDATED M01+M02 | Memory SQLite mới nhất, provenance host, scope và process restart đã kiểm |
 | F04 | VALIDATED M01+M02+M04 | Ticket retry/concurrency/payload conflict, readback và audit đã kiểm |
-| F05 | VALIDATED tests/mock / REAL PARTIAL | Skill/checkpoint code đã kiểm; latest c06 blocked trước workflow vì extraction gap |
+| F05 | VALIDATED tests/real | Skill + workflow/checkpoint latest c06 real3/3 |
 | F06 | VALIDATED tests/mock | BM25, authoritative extractive citations, Recall@3=1,0 golden8 |
 | F07 | VALIDATED integration | M02 order + M03 policy/skill + M04 approve/reject/restart/ledger đã kiểm |
 | F08 | VALIDATED tests/mock | Host permissions/taint, forged approval, audit fail-closed; ba injection đều 3/3 mock |
 | A09/A10 | DEFERRED M02/M04 | MCP/Reviewer sau mandatory |
-| E01/E02/E03 | MOCK VALIDATED / REAL INCOMPLETE | Latest real17/30 (15 passed,2 c06 failures),56 SDK calls; focused comparison n=1, không full regression proof |
+| E01/E02/E03 | REAL30/30 / FOCUSED COMPARISON | Phase4.4 mỗi case3/3,78 SDK; comparison n=1, không full regression proof |
 | README/video/GitHub | DOCS / PENDING M01/all | Docs/outline có; video & số liệu runs/ cuối chờ sau tích hợp |
 
 ## Thành viên
@@ -122,3 +122,11 @@ Root cause confirmed: IntentOutput.order_id optional nên null hợp schema; cla
 Offline:39 targeted passed; full262 passed/2 skipped in25.53s; mock c06 k=1 passed,0 SDK.20 regression cases mới; hai test loop chỉ cập nhật input có ID, giữ assertions. Đã chạy đúng2 actual SDK classification calls, cap cứng2: **2/2 passed**, mỗi call model_order_id=null và host recoveredTC1001 từ original_message; business_port_calls0. Không workflow, approval, full official suite hoặc merge. Evidence runs/phase43-classification/20261219T151734Z-807b85c2/.
 
 Mock omission-path bổ sung runs/mock/20261219T151853Z-55c2f662/ đạt1/1 với0 SDK, dùng nguyên c06/oracles và mock staff adapter trên DB cách ly. Nguồn c0640ae. Đặt C06-EXTRACTION-READY; historical real15/17 vẫn giữ nguyên, không cộng2 probes. Cần leader cho phép fresh official10x3 sau đó; không tự chạy vì quota còn dành video/audit. Model-only extraction vẫn omit ID; thành công là host recovery, không tuyên bố model cải thiện.
+
+## Phase4.4 — official evidence đạt, chờ hậu kiểm merge
+
+Frozen HEADcdc3af0 sạch, code không đổi từ offline c0640ae (262 passed/2 skipped). Đúng một fresh official run runs/real/20261219T152549Z-d12c2e7b/: **30/30 passed**, mỗi case3/3, ba injection mỗi ca3/3, pass^3=10/10. **78/100 SDK calls**, unused run cap22; không có số dư provider khả dụng, không gọi thêm API. Không ghép historical partial/probes.
+
+Đã recheck30 verdict với nguyên oracle,6 policy answers với strict verifier,6 actual human staff workflow readbacks: approve1 row mỗi trial, reject0. Dataset/oracles/golden/contracts/dependencies không đổi. Counter/raw traces/audit giữ nguyên, staff provenance ghi rõ trong review; không thêm fake audit field. Review secret/PII trên new run đạt. Comparison c06 n=1 không full regression proof.
+
+Gate pre-merge đạt; được leader cho phép merge PR6 bằng merge commit, sync main và post-merge tests. Chưa đặt FINAL-EVAL-READY cho tới hậu kiểm. F09/F10/demo worktree không đổi.

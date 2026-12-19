@@ -80,3 +80,5 @@ README/rubric đã cập nhật evidence; phần tên/MSSV/link nộp và video 
 ## Phase 4 đang thực hiện
 
 Worktree/branch riêng: techcare-phase4 / eval/phase4-real-regression, starting main 5b71ef3. Đã tái lập sai intent c06 bằng 1 API call (classification only, không submit workflow). Đã chuẩn bị sửa mô tả refund/return, focused case selection không có metric official, progress bền vững và dừng sau 2 lỗi cùng case. 7 tests tập trung offline đạt; chưa chạy 30 trials, chưa có FINAL-EVAL-READY. Xem docs/PHASE4-EVALUATION.md cho giả thuyết/budget và protocol so sánh.
+
+Milestone Phase4: leader chọn focused comparison nguyên main5b71ef3 trước/sau intent, rồi một official10x3 run. Focused intent 0/1 ->1/1 (1 SDK mỗi arm); memory3/3; ticket2/3 ->3/3 sau retry instruction. C06 workflow smoke1/1 với human STAFF001 approval; preflight44 SDK calls. Full suite235 passed/2 skipped, chưa có official run mới. Không sửa cases/oracles/golden.

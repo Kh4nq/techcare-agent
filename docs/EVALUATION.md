@@ -1,10 +1,10 @@
 # Đánh giá và tái lập
 
-## Trạng thái trung thực
+## Trạng thái hiện tại
 
-Scaffold tests chỉ kiểm imports/schema/config/fixtures/deny/pause/reject. Mock E2E với ScriptedLLM kiểm integration, không chứng minh chất lượng model. Real E2E chỉ chạy khi M01 hoàn thiện, leader cung cấp cấu hình và cho phép chi phí. Phase 0 không gọi paid API.
+Composition dùng bốn module thật, SQLite và BM25 local. Mock ScriptedLLM chỉ đo integration, không phải chất lượng model. Real runner dùng credentials ignored và terminal staff tương tác; thiếu config không gọi API. Mọi official run giữ nguyên 10 cases, k>=3, seed42/config và EVAL_CLOCK bên dưới.
 
-`python -m eval.runner --mode mock --k 3 --label phase0` tạo 30 not_implemented, feature_metrics=null, exit 1. Real mode thiếu config trả exit 2; có config cũng TODO, không gọi mạng. `python -m eval.retrieval` exit 2/pending. M01 phụ trách chạy toàn bộ eval và regression sau tích hợp. M01 phải thay ScaffoldAgent bằng composition thật và oracle; M03 triển khai metric thật.
+Focused smoke có purpose riêng, chọn case chính thức không sửa input/oracle; có thể k=1 và luôn feature_metrics=null. Full official metrics chỉ có khi đủ mọi trial và không có error/incomplete. Stop API ở lỗi provider đầu tiên, hai lỗi chức năng cùng case hoặc hết SDK budget. Results/progress ghi sau từng trial; counter completed-trials khác tổng SDK của một trial còn chạy.
 
 ## Dataset đúng 10 case
 
@@ -36,11 +36,15 @@ Golden đúng 8 câu, mỗi câu có relevant_chunks theo H2 ID cố định. Pe
 ```powershell
 python main.py check
 python -m pytest -q
-python -m eval.runner --mode mock --k 3 --label phase0
-# Exit 1 vì incomplete; không chứng minh tính năng đạt.
+python -m eval.runner --mode mock --k 3 --label reproduce
 python -m eval.retrieval
-# Exit 2 vì retrieval chưa implement.
+# Chỉ khi được phép dùng API và đã cấu hình .env:
+python -m eval.runner --mode real --k 3 --label official --max-provider-calls 150
+# Focused, không có official full-suite metrics:
+python -m eval.runner --mode real --k 1 --smoke-case c06 --label approval-smoke
 ```
+
+Mock/full real exit0 chỉ khi mọi trial dự kiến đạt; failed/incomplete exit1, config/argument errors exit2. Runtime databases không xuất bản.
 
 ## Protocol trước/sau cho M01 sau triển khai
 
@@ -57,3 +61,7 @@ python -m eval.retrieval
 Mỗi run có results.jsonl, summary.json, manifest.json và từng case-rep.trace.jsonl/audit.jsonl. Full integration thêm state snapshots/query evidence sanitize và retrieval.json. Trace có run_id/case_id/seq/time/kind/duration, model/tool/verifier/final payload được sanitize. Audit attempt/outcome mọi write và deny/error; mở rộng mọi tool call để bao phủ cách đọc rộng của đề. Empty audit Phase 0 chỉ nghĩa chưa có tool, không chứng minh audit feature đạt.
 
 Raw runs bị ignore để tránh secret. Trước nộp leader review/sanitize, thêm đúng exception `.gitignore` cho bộ artifact đã duyệt dưới runs/, rồi commit khi có phép. README link đúng summary/results/comparison đã commit; evidence/ không thay runs/. Chưa có baseline chất lượng, before/after, real eval hay Recall@3 ở Phase 0.
+
+## Phạm vi Phase 4 leader đã chọn
+
+Leader chọn focused before/after intent so với nguyên main 5b71ef3, sau đó một full official run. Xem docs/PHASE4-EVALUATION.md và comparison purpose focused_intent_comparison. Đây không phải so sánh hai full 10x3 runs; không kết luận full-suite regression từ n=1 classifier probes. Comparator full-suite bên trên vẫn giữ điều kiện 10 ca/k>=3 và từ chối partial.

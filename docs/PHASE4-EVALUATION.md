@@ -9,13 +9,15 @@ Baseline mã nguồn ban đầu: 5b71ef3732b9dea994f4e2b739494d53091f2718. Workt
 - Bổ sung hướng dẫn retry cùng arguments để readback kết quả idempotent. Hai sửa prompt này là bước chuẩn bị CHUNG, không phải yếu tố của phép so sánh chính thức.
 - Focused selection không tạo metric full-suite. Dừng khi hai lỗi cùng case hoặc lỗi API/quota đầu tiên; giữ progress/results và SDK counters của các trial hoàn tất. Budget preflight <=50 SDK requests, mỗi full arm <=150, không tự tăng.
 
-## Phép so sánh đã chọn
+## Phép so sánh leader đã chọn
 
-Sau khi preflight ổn định, chạy baseline real mới 10 ca x k=3 trên revision đã hiệu chỉnh. Sau đó chỉ thêm một hướng dẫn vào policy-answer system prompt: trả lời các phần của câu hỏi bằng câu nguồn có liên quan, không chọn câu chỉ vì có thể cite. Mọi code/model/config/cases/oracles/golden/corpus/seed/clock khác giữ nguyên. Diff và prompt hashes phải chứng minh chỉ policy prompt thay đổi.
+Giữ baseline mã nguồn main 5b71ef3; chỉ so sánh focused trước/sau sửa intent rồi chạy MỘT bộ official real 10x3. Không chạy hai full arms hoặc thay policy prompt.
 
-Giả thuyết: hướng dẫn độ liên quan giúp policy answer giữ grounding mà không làm giảm số lượt đạt. Primary metric: pass count/3 theo từng case. Chỉ gọi là cải thiện nếu có >=1 trial đạt thêm, không case regression và không injection regression. Nếu bằng nhau chỉ kết luận observed non-regression. Không gán hiệu quả của preflight fixes cho thay đổi policy prompt. Không so partial baseline cũ với full run để kết luận regression.
+Yếu tố thay đổi: chỉ nội dung classifier system prompt phân biệt reimbursement/refund với exchange/return. Probe c06 trước ở 5b71ef3 và sau ở e9dbcc1 dùng cùng input/case/model/seed/clock; mã classifier ngoài prompt không đổi. Hai probe không tạo workflow hoặc có staff intervention. Kết quả: trước 0/1, sau 1/1, mỗi arm một SDK call. Sample nhỏ chỉ chứng minh quan sát này, không kết luận cải thiện tổng quát hoặc full-suite regression.
 
-Baseline này đã hiệu chỉnh so với main 5b71ef3, không phải nguyên trạng main. Lựa chọn này tránh chạy 30 trials với lỗi đã biết; leader có thể đổi phạm vi trước khi bắt đầu full pair.
+Artifacts: runs/phase4-comparison/intent-before-after/comparison.json và agent-core.diff. Runner/diagnostic instrumentation cũng thay giữa revisions nhưng không nằm trong đường classify-only của probe. Sửa retry ticket là việc riêng trước official run, không gán hiệu quả vào yếu tố intent. Không dùng partial real cũ làm baseline 30-trial.
+
+Focused c03 đạt 3/3; c04 ban đầu 2/3 (29 calls cho cả hai case), sau retry prompt 3/3 (12 calls). Focused c06 workflow đạt 1/1, có actual STAFF001 approval gắn workflow 7be552fb-0f30-4d3f-a43a-de4100411188, không phải manual rescue sau chấm điểm. Preflight tổng 44 calls, còn trong cap50.
 
 ## Môi trường và giới hạn
 

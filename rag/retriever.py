@@ -103,6 +103,8 @@ class LocalRetriever:
 
         chunks: list[RagChunk] = []
         for path in files:
+            if not path.resolve().is_relative_to(directory.resolve()):
+                raise TechCareError(ErrorCode.FORBIDDEN, "Policy path escapes corpus")
             stem = path.stem
             if not _STEM_RE.match(stem):
                 raise TechCareError(ErrorCode.INVALID_INPUT, "document stem must be [a-z_]+")

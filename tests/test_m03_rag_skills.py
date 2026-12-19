@@ -145,8 +145,8 @@ def test_search_rejects_invalid_top_k(top_k):
 def _valid_claim(retriever: LocalRetriever) -> tuple[PolicyClaim, list]:
     hits = retriever.search("Bao nhiêu ngày trả?", top_k=3)
     claim = PolicyClaim(
-        text="Khách được yêu cầu đổi hoặc trả trong 7 ngày.",
-        citations=[Citation(chunk_id="return_policy#0", quote="trong 7 ngày kể từ ngày nhận hàng")],
+        text="Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.",
+        citations=[Citation(chunk_id="return_policy#0", quote="Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.")],
     )
     return claim, hits
 
@@ -197,7 +197,7 @@ def test_format_claims_appends_tags_after_verification():
     retriever = _ingested()
     claim, hits = _valid_claim(retriever)
     assert ProgrammaticCitationVerifier().verify([claim], hits).valid
-    assert format_claims([claim]) == "Khách được yêu cầu đổi hoặc trả trong 7 ngày. [return_policy#0]"
+    assert format_claims([claim]) == "Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng. [return_policy#0]"
 
 
 def test_format_claims_rejects_empty_input():

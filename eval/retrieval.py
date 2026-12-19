@@ -137,8 +137,13 @@ def main() -> int:
         corpus = settings.resolve(Path("data/policies"))
         golden = ROOT / "eval/golden.json"
         retriever = LocalRetriever()
-        retriever.ingest(corpus)
+        chunks = retriever.ingest(corpus)
         report = evaluate_recall(retriever, golden)
+        report["backend"] = "bm25"
+        report["chunk_count"] = len(chunks)
+        report["corpus_sha256"] = hashlib.sha256(
+            "".join(c.model_dump_json() for c in chunks).encode()
+        ).hexdigest()
         output_root = settings.resolve(settings.runs_dir / "m03-retrieval")
         report_path = _write_report(report, output_root)
     except TechCareError as exc:

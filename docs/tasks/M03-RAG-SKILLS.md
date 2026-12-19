@@ -154,3 +154,14 @@ Trạng thái ngày 2026-12-19, nhánh `feat/m03-rag-skills`, chưa commit.
 - Embedding, hybrid, Reviewer ngữ nghĩa, eval toàn hệ thống và so sánh before/after thuộc M01.
 
 **Bước tiếp theo đề xuất:** leader chốt các mục 1–4; sau đó M01 ghép `LocalRetriever` đã ingest vào `compose_runtime`, và chạy eval toàn hệ thống.
+
+
+### Independent audit Phase 3.3
+
+Đã tái lập baseline M03 57 tests đạt, 2 skipped do quyền tạo symlink trên Windows. Sau fixes M03/audit đạt 62 tests, 2 skipped. Có thêm tests mô phỏng path resolution để kiểm containment dù không có quyền symlink.
+
+Verifier nay đối chiếu hits với corpus policy gốc, digest, quote và toàn câu. Claim chỉ được dùng nguyên văn câu đã trích, không chấp nhận claim tùy ý kèm quote hợp lệ hoặc cắt bỏ phủ định. Đây là lựa chọn extractive bảo thủ để giữ grounding trong deadline; paraphrase cần cơ chế entailment riêng sau này. Unsupported question có thể abstain qua claims rỗng ở private model output, không đổi shared contracts.
+
+Composition root ingest policy thật. Full mock 10 case × k=3 đạt 30/30, ba injection đều 3/3. Recall@3 = 1,0 trên 8 câu và 12 chunks. Full suite 227 passed, 2 skipped trước merge. Không đổi golden/dataset/dependencies hoặc thêm hybrid search. Skill process-return giữ workflow/verification do host thực thi, không cấp quyền từ body skill.
+
+Artifacts đã review ở runs/mock/20261219T100005Z-6c19854c/ và runs/m03-retrieval/20261219T100404Z/. Số đo mock không chứng minh chất lượng LLM thật.

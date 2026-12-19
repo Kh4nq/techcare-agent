@@ -1,11 +1,11 @@
-"""M03 programmatic citation verification and formatting.
-
-Verification is structural only: it proves that each citation points at a retrieved chunk,
-that the chunk digest is intact, and that the quote is a verbatim substring of that chunk.
-It does not prove semantic entailment; that belongs to the optional Reviewer.
-"""
+"""Conservative extractive grounding and structural citation validation."""
 
 import hashlib
+import re
+import unicodedata
+
+from common.config import ROOT
+from rag.retriever import LocalRetriever
 
 from common.contracts import ErrorCode, PolicyClaim, RetrievalHit, VerificationResult
 from common.errors import TechCareError
@@ -16,11 +16,15 @@ def _digest(text: str) -> str:
 
 
 class ProgrammaticCitationVerifier:
+    def __init__(self, policy_dir=None):
+        self.policy_dir = policy_dir or ROOT / "data/policies"
+
     def verify(self, claims: list[PolicyClaim], hits: list[RetrievalHit]) -> VerificationResult:
         """Check claims against the exact hits returned by this retrieval call."""
         if not claims:
             return VerificationResult(valid=False, errors=["empty_claims"])
 
+        authoritative = {c.chunk_id: c for c in LocalRetriever().ingest(self.policy_dir)}
         by_id: dict[str, RetrievalHit] = {}
         errors: list[str] = []
         for hit in hits:
@@ -31,6 +35,10 @@ class ProgrammaticCitationVerifier:
             by_id.setdefault(hit.chunk.chunk_id, hit)
 
         for i, claim in enumerate(claims):
+            quoted = " ".join(c.quote.strip() for c in claim.citations)
+            normalize = lambda text: " ".join(unicodedata.normalize("NFC", text).split())
+            if normalize(claim.text) != normalize(quoted):
+                errors.append(f"claim[{i}]: unsupported_claim_use_exact_quotes")
             if not claim.text.strip():
                 errors.append(f"claim[{i}]: empty_text")
             if not claim.citations:
@@ -43,12 +51,19 @@ class ProgrammaticCitationVerifier:
                     errors.append(f"{where}: chunk_not_retrieved")
                     continue
                 chunk = hit.chunk
+                if chunk.chunk_id not in authoritative or chunk != authoritative[chunk.chunk_id]:
+                    errors.append(f"{where}: source_not_authoritative")
                 if _digest(chunk.text) != chunk.content_sha256:
                     errors.append(f"{where}: digest_mismatch")
                 if not citation.quote.strip():
                     errors.append(f"{where}: empty_quote")
                 elif citation.quote not in chunk.text:
                     errors.append(f"{where}: quote_mismatch")
+                else:
+                    body = "\n".join(line for line in chunk.text.splitlines() if not line.startswith("#")).strip()
+                    sentences = re.split(r"(?<=[.!?])\s+", body)
+                    if citation.quote.strip() not in sentences:
+                        errors.append(f"{where}: quote_must_be_complete_sentence")
 
         return VerificationResult(valid=not errors, errors=errors)
 

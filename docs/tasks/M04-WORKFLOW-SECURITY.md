@@ -130,6 +130,14 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
 
 ## 15. Progress và handoff
 
-- Chưa triển khai nghiệp vụ.
-- Nhánh và thay đổi chính đang chờ cập nhật.
-- Lệnh smoke test, kết quả và phần còn thiếu đang chờ cập nhật.
+- Nhánh: `feat/m04-workflow-security`. Task con 1/3 (security và audit) đã triển khai local, chưa commit/push.
+- `security/audit.py`: kiểm lại schema và digest, thay metadata không an toàn bằng digest, append JSONL + flush/fsync; lỗi lưu log trả lỗi an toàn và dừng caller. Identifier phải do host cấp, không dùng credential/PII làm ID; sanitizer không phải bộ nhận diện mọi loại secret.
+- `security/permissions.py`: giữ guard allowlist/level3/approval/tainted-write; definition sai tên được log như tool chưa đăng ký; digest JSON ổn định, từ chối non-JSON/NaN; kiểm outcome/error nhất quán. Không nuốt lỗi audit trước handler.
+- `security/injection.py`: tín hiệu Việt/Anh cho override, giả quyền, lộ secret và tự duyệt; normalize Unicode, chỉ trả reason code. `valid=True` không có nghĩa nguồn đáng tin; host vẫn giữ taint. Chưa nối các adapter RAG/tool/user vào agent (M01 tích hợp).
+- Kiểm tra thực tế từ thư mục repo:
+  - `& C:/Users/ADMIN/miniconda3/python.exe main.py check`: exit 0; fixtures hợp lệ; provider_calls=0.
+  - `& C:/Users/ADMIN/miniconda3/python.exe -m pytest -q tests/test_m04_workflow_security.py`: **36 passed**.
+  - `git diff --check`: đạt.
+- Môi trường kiểm tra: Python 3.13.12, Pydantic 2.12.4, pytest 9.2.0 có sẵn. Repo chưa có `.venv`, `py` không tìm thấy Python đã đăng ký; hai lệnh `.venv` ở mục 9 chưa chạy được. Chưa xác nhận môi trường Python 3.11 với `requirements.lock.txt`; không thay dependency hoặc cài gói toàn hệ thống.
+- Cách ghép: M02 gọi `enforce` trước handler; chỉ chạy khi trả `None`, sau đó `record_call` với success/error và cùng call_id. Exception audit phải dừng dispatch. Scope sở hữu đơn hàng vẫn do BusinessStore kiểm theo SessionContext; guard không đọc DB. M01 duy trì taint và phân quyền từ host, không từ model.
+- Còn lại: task con 2 triển khai workflow submit/checkpoint/staff/resume và ledger; task con 3 bổ sung kiểm tra phối hợp và bàn giao đầy đủ. Chưa có positive approval/hiệu lực hoàn tiền; chưa chạy regression/eval toàn hệ thống. M01 giữ trách nhiệm tích hợp và kiểm thử cuối.

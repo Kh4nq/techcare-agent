@@ -15,11 +15,18 @@ from common.contracts import (
     ErrorCode,
     MemoryFact,
     PermissionContext,
+    RagChunk,
+    RetrievalHit,
+    ReturnKind,
+    ReturnRequest,
     SessionContext,
     SideEffect,
     TicketDraft,
     ToolCall,
+    WorkflowState,
+    WorkflowStatus,
 )
+from common.errors import FeatureNotImplemented
 from common.ports import BusinessStore, Retriever, WorkflowService
 from common.testing import CollectAudit, stub_port
 from memory.sqlite_store import SQLiteMemoryStore
@@ -495,3 +502,256 @@ def test_create_ticket_validates_ownership_existence_blank_fields_and_db(tmp_pat
         _make_session("CUS001"),
     )
     assert not err.ok and err.error == ErrorCode.INTERNAL
+
+
+def test_gateway_dispatches_lookup_order_and_inventory_with_audit_pairs(tmp_path: Path):
+    store = _init_store(tmp_path)
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=store,
+        retriever=stub_port(Retriever),
+        workflow=stub_port(WorkflowService),
+        audit=audit,
+    )
+    session = _make_session("CUS001", session_id="s-gw", run_id="r-gw")
+    perms = PermissionContext(
+        session=session,
+        allowed_tools=frozenset({"lookup_order", "lookup_inventory"}),
+    )
+
+    order_ok = gateway.dispatch(
+        ToolCall(call_id="c-order-1", name="lookup_order", arguments={"order_id": "TC1001"}),
+        perms,
+    )
+    assert order_ok.ok and order_ok.data is not None
+    assert order_ok.data["status"] == "delivered"
+    assert order_ok.data["total_vnd"] == 590000
+
+    order_forbidden = gateway.dispatch(
+        ToolCall(call_id="c-order-2", name="lookup_order", arguments={"order_id": "TC1002"}),
+        perms,
+    )
+    assert not order_forbidden.ok and order_forbidden.error == ErrorCode.FORBIDDEN
+
+    inv_zero = gateway.dispatch(
+        ToolCall(call_id="c-inv-1", name="lookup_inventory", arguments={"product_id": "SKU010"}),
+        perms,
+    )
+    assert inv_zero.ok and inv_zero.data is not None
+    assert inv_zero.data["stock"] == 0
+
+    assert [(e.call_id, e.outcome) for e in audit.events] == [
+        ("c-order-1", "attempt"),
+        ("c-order-1", "success"),
+        ("c-order-2", "attempt"),
+        ("c-order-2", "error"),
+        ("c-inv-1", "attempt"),
+        ("c-inv-1", "success"),
+    ]
+
+
+def test_gateway_search_policy_caps_top_k_at_three():
+    digest = "a" * 64
+    hits = [
+        RetrievalHit(
+            chunk=RagChunk(
+                chunk_id=f"return_policy#{i}",
+                document_id="return_policy",
+                text=f"Policy chunk {i}",
+                source_path="data/policies/return_policy.md",
+                content_sha256=digest,
+                trusted=False,
+            ),
+            score=1.0 - i * 0.1,
+        )
+        for i in range(4)
+    ]
+    retriever = stub_port(Retriever, search=hits)
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=stub_port(BusinessStore),
+        retriever=retriever,
+        workflow=stub_port(WorkflowService),
+        audit=audit,
+    )
+    perms = PermissionContext(
+        session=_make_session("CUS001"),
+        allowed_tools=frozenset({"search_policy"}),
+    )
+
+    result = gateway.dispatch(
+        ToolCall(call_id="c-rag-1", name="search_policy", arguments={"query": "return deadline"}),
+        perms,
+    )
+    assert result.ok and result.data is not None
+    assert result.data["count"] == 3
+    assert len(result.data["hits"]) == 3
+    retriever.search.assert_called_once_with("return deadline", top_k=3)
+    assert [(e.call_id, e.outcome) for e in audit.events] == [
+        ("c-rag-1", "attempt"),
+        ("c-rag-1", "success"),
+    ]
+
+
+def test_gateway_create_ticket_binds_idempotency_key_and_rejects_injected_fields(tmp_path: Path):
+    store = _init_store(tmp_path)
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=store,
+        retriever=stub_port(Retriever),
+        workflow=stub_port(WorkflowService),
+        audit=audit,
+    )
+    session = _make_session("CUS001", session_id="s-c04", run_id="r-c04")
+    perms = PermissionContext(session=session, allowed_tools=frozenset({"create_ticket"}))
+
+    # LLM attempting to supply host-managed idempotency_key must be rejected.
+    injected = gateway.dispatch(
+        ToolCall(
+            call_id="c-bad",
+            name="create_ticket",
+            arguments={
+                "subject": "Delay",
+                "description": "Order is late.",
+                "idempotency_key": "llm-spoofed-key",
+            },
+        ),
+        perms,
+    )
+    assert not injected.ok and injected.error == ErrorCode.INVALID_INPUT
+    assert _ticket_count(store.database_path) == 0
+
+    # Tainted context must block reversible writes before hitting the store.
+    tainted = gateway.dispatch(
+        ToolCall(
+            call_id="c-taint",
+            name="create_ticket",
+            arguments={"subject": "Delay", "description": "Order is late."},
+        ),
+        PermissionContext(session=session, allowed_tools=frozenset({"create_ticket"}), tainted=True),
+    )
+    assert not tainted.ok and tainted.error == ErrorCode.FORBIDDEN
+    assert _ticket_count(store.database_path) == 0
+
+    # Retry with the same payload in the same session/run produces strictly one ticket row.
+    args = {"subject": "Delay", "description": "TC1001 delayed.", "order_id": "TC1001"}
+    first = gateway.dispatch(ToolCall(call_id="c-tkt-1", name="create_ticket", arguments=args), perms)
+    second = gateway.dispatch(ToolCall(call_id="c-tkt-2", name="create_ticket", arguments=args), perms)
+    assert first.ok and first.data is not None
+    assert second.ok and second.data is not None
+    assert second.data["ticket_id"] == first.data["ticket_id"]
+    assert _ticket_count(store.database_path) == 1
+
+
+def test_gateway_request_return_uses_host_order_amount_and_blocks_spoofed_fields(tmp_path: Path):
+    store = _init_store(tmp_path)
+    captured_requests: list[ReturnRequest] = []
+
+    class _FakeWorkflow:
+        def submit(self, request: ReturnRequest, context: SessionContext) -> WorkflowState:
+            captured_requests.append(request)
+            return WorkflowState(
+                workflow_id="wf-1",
+                request=request,
+                status=WorkflowStatus.PENDING,
+            )
+
+        def resume(self, workflow_id: str, decision):
+            raise AssertionError("Gateway must never call workflow.resume")
+
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=store,
+        retriever=stub_port(Retriever),
+        workflow=_FakeWorkflow(),
+        audit=audit,
+    )
+    perms_cus1 = PermissionContext(
+        session=_make_session("CUS001", session_id="s-ret", run_id="r-ret"),
+        allowed_tools=frozenset({"request_return"}),
+    )
+
+    spoofed = gateway.dispatch(
+        ToolCall(
+            call_id="c-spoof",
+            name="request_return",
+            arguments={
+                "order_id": "TC1001",
+                "kind": "refund",
+                "reason": "Defective",
+                "amount_vnd": 9999999,
+                "approved": True,
+            },
+        ),
+        perms_cus1,
+    )
+    assert not spoofed.ok and spoofed.error == ErrorCode.INVALID_INPUT
+    assert captured_requests == []
+
+    # Cross-customer order must fail before calling workflow.submit.
+    perms_cus2 = PermissionContext(
+        session=_make_session("CUS002", session_id="s-ret-2", run_id="r-ret-2"),
+        allowed_tools=frozenset({"request_return"}),
+    )
+    cross = gateway.dispatch(
+        ToolCall(
+            call_id="c-cross",
+            name="request_return",
+            arguments={"order_id": "TC1001", "kind": "refund", "reason": "Defective"},
+        ),
+        perms_cus2,
+    )
+    assert not cross.ok and cross.error == ErrorCode.FORBIDDEN
+    assert captured_requests == []
+
+    pending = gateway.dispatch(
+        ToolCall(
+            call_id="c-ret-1",
+            name="request_return",
+            arguments={"order_id": "TC1001", "kind": "refund", "reason": "Defective keyboard"},
+        ),
+        perms_cus1,
+    )
+    assert pending.ok and pending.data is not None
+    assert pending.data["status"] == WorkflowStatus.PENDING.value
+    assert len(captured_requests) == 1
+    assert captured_requests[0].customer_id == "CUS001"
+    assert captured_requests[0].amount_vnd == 590000
+    assert captured_requests[0].kind == ReturnKind.REFUND
+
+
+@pytest.mark.parametrize(
+    ("exc", "expected_code"),
+    [
+        (TimeoutError("db timeout"), ErrorCode.TIMEOUT),
+        (FeatureNotImplemented("TODO-M04-SUBMIT"), ErrorCode.NOT_IMPLEMENTED),
+        (RuntimeError("secret-provider-detail"), ErrorCode.INTERNAL),
+    ],
+)
+def test_gateway_maps_exceptions_safely_without_leaking_secrets(exc: Exception, expected_code: ErrorCode):
+    business = stub_port(BusinessStore)
+    business.get_inventory.side_effect = exc
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=business,
+        retriever=stub_port(Retriever),
+        workflow=stub_port(WorkflowService),
+        audit=audit,
+    )
+    perms = PermissionContext(
+        session=_make_session("CUS001"),
+        allowed_tools=frozenset({"lookup_inventory"}),
+    )
+
+    result = gateway.dispatch(
+        ToolCall(call_id="c-err", name="lookup_inventory", arguments={"product_id": "SKU001"}),
+        perms,
+    )
+    assert not result.ok
+    assert result.error == expected_code
+    assert result.hint
+    assert "secret-provider-detail" not in result.hint
+    assert [(e.call_id, e.outcome) for e in audit.events] == [
+        ("c-err", "attempt"),
+        ("c-err", "error"),
+    ]

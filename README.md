@@ -138,9 +138,11 @@ Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/
 
 Preflight dùng **44 SDK calls** (gồm hai intent probes, memory/ticket smoke và một workflow staff). Tổng Phase4 đo được **105 SDK calls**; đã dừng API sau inj01 lặp lỗi. [Partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md) và approval thủ công cũ được giữ riêng; không cộng các lượt đó vào run mới hoặc suy diễn counter Phase3 còn thiếu.
 
-**Full suite:236 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
+**Full suite:242 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
 
-**Chưa đặt FINAL-EVAL-READY.** Blocker là cited policy answer dưới RAG injection. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
+**INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
+
+**Chưa đặt FINAL-EVAL-READY.** Official run vẫn incomplete23/30; focused success không được cộng vào run cũ. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
 
 ## Kiểm tra offline nhanh
 

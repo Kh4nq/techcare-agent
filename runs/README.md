@@ -10,3 +10,5 @@ Run mới được ignore tới khi leader review/sanitize và allowlist đúng 
 - Các mock/partial real/manual staff Phase3 giữ nguyên; không trộn modes hoặc cộng manual rescue vào official pass.
 
 Mỗi official run có results/summary/manifest, progress, trace/audit và evidence. progress.provider_calls_completed_trials chỉ gồm trial đã hoàn tất; manifest.provider_calls là tổng cuối khi runner kết thúc sạch. Không suy diễn tổng khi process bị ngắt. Xem docs/EVALUATION.md và README gốc cho commands/giới hạn.
+
+Phase4.1: real/20261219T144427Z-3f95c4a1/ là một focused trial1/1,2 SDK calls; mock/20261219T144310Z-9167e859/ là focused mock1/1,0 SDK. Chẩn đoán và artifact review ở phase41-inj01/diagnosis/diagnosis.json. Không nối kết quả focused vào official run lịch sử.

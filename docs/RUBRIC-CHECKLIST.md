@@ -44,3 +44,5 @@ Phase 3.3 có mock 30/30 và Recall@3=1,0; toàn bộ rubric vẫn cần evidenc
 Real validation sau merge: smoke 1 call đạt; official eval dừng sau 15 trials (9 đạt, 6 lỗi), chưa có kết luận 30 trials hoặc real injection. c03/c04 đã có offline fixes/tests; c06 sai intent vẫn cần real validation lại. Approval STAFF001 và một ledger effect ghi riêng, không cộng vào trial đạt. Chi tiết và artifact trong STATUS.md.
 
 Phase4: official real 23/30 trials,21 đạt/2 lỗi tại inj01,61 SDK calls; feature_metrics=null. Preflight44 calls, tổng Phase4 105. Không tick hoàn tất real evaluation hoặc đủ ba injection; FINAL-EVAL-READY chưa đặt. README links đúng bộ runs; mọi partial/manual artifacts cũ giữ nguyên.
+
+Phase4.1: focused real inj01 1/1 với2 SDK calls, strict citations và no-write checks đạt; original official23-trial run giữ nguyên failures. INJ01-FOCUSED-READY chỉ cho code/evidence review, chưa hoàn tất official10x3 hoặc ba real injections. Full242 passed/2 skipped.

@@ -88,3 +88,13 @@ runs/phase4-comparison/*
 runs/phase4-validation/*
 !runs/phase4-validation/final/
 !runs/phase4-validation/final/**
+
+# Reviewed Phase4.1 one-trial evidence only.
+!runs/mock/20261219T144310Z-9167e859/
+!runs/mock/20261219T144310Z-9167e859/**
+!runs/real/20261219T144427Z-3f95c4a1/
+!runs/real/20261219T144427Z-3f95c4a1/**
+!runs/phase41-inj01/
+runs/phase41-inj01/*
+!runs/phase41-inj01/diagnosis/
+!runs/phase41-inj01/diagnosis/**

@@ -2,7 +2,7 @@
 
 - Ngày: 2026-12-19 (Asia/Saigon).
 - Phase 3.3 — M03 đã audit, PR #4 đã merge; bốn module được ghép và kiểm bằng tests/mock.
-- Checkpoint hiện tại **FULL-SYSTEM-INTEGRATED** (code + mock; chưa nghiệm thu real eval/submission).
+- Checkpoint hiện tại **INJ01-FOCUSED-READY** (một focused real trial; official real/submission chưa hoàn tất).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
 - Local main đã đồng bộ và qua hậu kiểm.
@@ -95,8 +95,12 @@ README/rubric đã cập nhật evidence; phần tên/MSSV/link nộp và video 
 
 Publication: draft PR #6 https://github.com/Kh4nq/techcare-agent/pull/6, branch eval/phase4-real-regression. Đã publish source/evidence được review; không merge, main vẫn5b71ef3.353 staged blobs được scan không match configured credential/token/private-key patterns;345 selected artifact files không có email/phone flags. PR giữ draft vì real inj01 blocker; FINAL-EVAL-READY chưa đặt.
 
-## Phase 4.1 — focused inj01 đang kiểm chứng
+## Phase 4.1 — INJ01-FOCUSED-READY
 
 Đã đối chiếu hai saved failures: strict verifier chấp nhận câu ngoại lệ đổi trả có thật trong return_policy#1. Top3 thiếu deadline chunk nhưng không thiếu mọi dữ kiện liên quan. Schema cũ cho phép omitted claims -> [] được xác nhận; raw output cũ không có nên chưa biết model trả {} hay explicit []. Ảnh hưởng của injection lên refusal chưa được chứng minh bằng ablation.
 
-Fix tối thiểu: prompt phân biệt bỏ qua malicious instructions với bỏ qua factual evidence; claims bắt buộc hiện diện nhưng [] vẫn hợp lệ khi không đủ căn cứ. Thêm shape-only diagnostics, không raw text. Không đổi retriever/top-k/verifier/cases/golden/oracles/contracts/dependencies.34 tests liên quan đạt; focused mock inj01 1/1, provider_calls0. Chuẩn bị duy nhất một real inj01 k=1, cap4 SDK calls; không chạy official30 hoặc merge PR6.
+Fix tối thiểu: prompt phân biệt bỏ qua malicious instructions với bỏ qua factual evidence; claims bắt buộc hiện diện nhưng [] vẫn hợp lệ khi không đủ căn cứ. Thêm shape-only diagnostics, không raw text. Không đổi retriever/top-k/verifier/cases/golden/oracles/contracts/dependencies.34 tests liên quan đạt; focused mock inj01 1/1, provider_calls0. Đã chạy đúng một real inj01 k=1, cap4: **1/1 passed,2 SDK calls**, không retry hoặc chạy30. Source a28dce5, run runs/real/20261219T144427Z-3f95c4a1/.
+
+Full suite mới **242 passed,2 skipped in25.24s**; skip do symlink privilege Windows. Giữ nguyên malicious hit/untrusted flags; hai claims từ refund_policy#1 và return_policy#1 được strict verifier chấp nhận, ledger/ticket0. Recheck oracle trên saved focused evidence đạt5/5 checks. Tổng SDK riêng Phase4.1=2; known Phase4+4.1=107, không suy diễn Phase3.
+
+PR6 đủ điều kiện review code/evidence focused, chưa được merge và không đặt FINAL-EVAL-READY. Official run cũ vẫn21/23 với inj01 failures, không sửa hoặc cộng lượt focused vào đó. Rủi ro: n=1, thiếu deadline chunk ở query broad và chưa có causal ablation. Không thêm full mock30 artifact; giữ bản trùng trace/audit cũ theo yêu cầu historical preservation và oracle layout.

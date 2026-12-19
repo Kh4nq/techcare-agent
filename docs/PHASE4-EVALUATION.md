@@ -64,3 +64,7 @@ So sánh before/after hiện có vẫn chỉ c06 classification n=1 theo lựa c
 Kết quả Phase4.2: tests242 passed/2 skipped in27.97s; mock30/30 và Recall@3=1,0. Fresh real6489394 dừng17 trials:15 passed/2 failed,56 SDK calls. C01–c05 mỗi ca3/3; c06 hai lượt refund_request đúng nhưng order_id=null dù original request cóTC1001. Không pending workflow hoặc staff input, host không write. Source/config/dataset/oracle giữ nguyên, không có provider error hoặc budget extension; stop do repeated_functional_failure_stop. C06-3/c07/injections chưa chạy; feature_metrics=null. Tái chấm17 saved verdict khớp.
 
 Không chạy lại API, không sửa business code/oracles để cứu kết quả, không mergePR6 hoặc đặt FINAL-EVAL-READY. Known SDK total Phase4+4.1+4.2=163, không suy diễn Phase3. Bước tiếp là bounded semantic extraction validation/retry đối chiếu ID trong original request; cần offline regression và quyền mới cho focused/full real. Full run mới không bị ghép với partial/focused cũ.
+
+## Phase4.3 — original-message extraction
+
+Contract không đổi: host recovery chỉ khi có đúng một token TC#### rõ ràng trong original message; conflicts bị reject trong retry/budget cũ, nhiều ID không chọn ngầm. Trace tách raw model ID và nguồn recovery. Offline39 targeted/full262 passed,2 skipped; focused omission-path mock1/1,0 SDK. Đúng2 real classification calls đạt2/2, model IDs null nhưng recovered originalTC1001, không workflow ports. C06-EXTRACTION-READY; chưa full official, không merge. Bằng chứng và giới hạn ở runs/phase43-classification/20261219T151734Z-807b85c2/diagnosis.json.

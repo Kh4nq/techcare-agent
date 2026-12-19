@@ -1,0 +1,28 @@
+{
+  "purpose": "classification_only",
+  "source_revision": "c0640aeb5c2ed82d8c35fcaeee19a403fd8b23f9",
+  "model": "Qwen-27B",
+  "seed": 42,
+  "eval_clock": "2026-12-18T09:00:00+00:00",
+  "input_sha256": "146b66d7fa4a411bfceb7c1b379f4809d60b9d4382043b67f3b12161a0d61948",
+  "sdk_call_cap": 2,
+  "trials": [
+    {
+      "repetition": 1,
+      "intent": "refund_request",
+      "order_id": "TC1001",
+      "passed": true,
+      "sdk_calls": 1
+    },
+    {
+      "repetition": 2,
+      "intent": "refund_request",
+      "order_id": "TC1001",
+      "passed": true,
+      "sdk_calls": 1
+    }
+  ],
+  "official_evaluation": false,
+  "provider_calls": 2,
+  "business_port_calls": 0
+}

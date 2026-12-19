@@ -140,11 +140,11 @@ Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/
 
 SDK counts tách riêng: Phase4=105, Phase4.1=2, Phase4.2=56; tổng known163. Không suy diễn total SDK còn thiếu của [partial real Phase3](runs/real/20261219T100332Z-747c28e9/README.md). Các approval thủ công/partial/focused artifacts cũ vẫn tách khỏi official run mới.
 
-**Full suite:242 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
+**Full suite:262 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
 
 **INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
 
-**Chưa đặt FINAL-EVAL-READY; PR6 chưa merge.** Official Phase4.2 incomplete17/30 vì c06 bỏ order_id dù input cóTC1001. Đã dừng API sau hai failures; cần semantic extraction validation và quyền mới cho focused/full rerun. Focused successes không được cộng vào official run. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
+**Chưa đặt FINAL-EVAL-READY; PR6 chưa merge.** Official Phase4.2 incomplete17/30 vì c06 bỏ order_id dù input cóTC1001. Đã sửa semantic extraction ở Phase4.3; cần quyền mới cho fresh official rerun, không tự dùng thêm quota. Focused successes không được cộng vào official run. Không nới oracle hoặc tự điền claims để biến trial lỗi thành pass. F09/F10 deferred; thông tin tên/MSSV, video bốn cảnh <=3 phút và nghiệm thu nộp bài vẫn do leader hoàn thiện.
 
 ## Kiểm tra offline nhanh
 
@@ -154,3 +154,5 @@ SDK counts tách riêng: Phase4=105, Phase4.1=2, Phase4.2=56; tổng known163. K
 ```
 
 Mock eval hoàn chỉnh trả exit 0 khi 30 lượt đạt. CLI chat dùng --script hoặc cấu hình thật. Staff cần terminal tương tác và --workflow-id, không tự duyệt qua flag. Retrieval chạy bằng python -m eval.retrieval. Real API chỉ chạy với cấu hình cục bộ và quyền dùng quota. Giữ credentials ngoài repo và log.
+
+**C06-EXTRACTION-READY:** [classification probes](runs/phase43-classification/20261219T151734Z-807b85c2/result.json) đạt2/2 với tổng2 SDK calls, không workflow/store calls. Cảhai model outputs vẫn null; host chỉ recovered uniqueID từ original message. [Mock missing-ID c06](runs/mock/20261219T151853Z-55c2f662/summary.json) đạt1/1,0 SDK. Không cộng probes vào official partial hoặc coi đây là full regression proof.

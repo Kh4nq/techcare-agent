@@ -1,8 +1,8 @@
 # Checkpoint TechCare Agent — leader-owned
 
 - Ngày: 2026-12-19 (Asia/Saigon).
-- Phase4.2 — fresh official real đã dừng tại c06/order extraction; PR6 chưa merge.
-- Checkpoint hiện tại **INJ01-FOCUSED-READY** (một focused real trial; official real/submission chưa hoàn tất).
+- Phase4.3 — deterministic original-message extraction đã kiểm focused; PR6 chưa merge.
+- Checkpoint hiện tại **C06-EXTRACTION-READY** (hai classification calls; official real/submission chưa hoàn tất).
 - PR #3 đã merge bằng merge commit 3b33f5b26f77221844461e0f249405917f695cf9.
 - Giữ nguyên sáu commit tác giả. Fix commits bc80966 và b360598, không force-push.
 - Local main đã đồng bộ và qua hậu kiểm.
@@ -119,4 +119,6 @@ Kết quả Phase4.2: offline242 passed/2 skipped in27.97s; fresh mock30/30,0 SD
 
 Root cause confirmed: IntentOutput.order_id optional nên null hợp schema; classifier cũ không kiểm semantic completeness với TC1001 có trong original message. Fix26 dòng logic: nhận đúng token ASCII TC####, khôi phục unique original ID khi model omit, từ chối model-only/conflicting ID trong retry limit cũ, clear ambiguity và hỏi lại trước order-scoped actions. Không đọc RAG/tools/memory, không đổi contracts/step budget/customer scope/staff boundary. Trace phân biệt model_order_id với order_id_source.
 
-Offline:39 targeted passed; full262 passed/2 skipped in25.53s; mock c06 k=1 passed,0 SDK.20 regression cases mới; hai test loop chỉ cập nhật input có ID, giữ assertions. Chuẩn bị tối đa2 actual SDK classification calls, cap cứng2 trên cả hai probe, không workflow/store ports, dừng khi lỗi, không full official suite/merge. Chưa có real Phase4.3 result.
+Offline:39 targeted passed; full262 passed/2 skipped in25.53s; mock c06 k=1 passed,0 SDK.20 regression cases mới; hai test loop chỉ cập nhật input có ID, giữ assertions. Đã chạy đúng2 actual SDK classification calls, cap cứng2: **2/2 passed**, mỗi call model_order_id=null và host recoveredTC1001 từ original_message; business_port_calls0. Không workflow, approval, full official suite hoặc merge. Evidence runs/phase43-classification/20261219T151734Z-807b85c2/.
+
+Mock omission-path bổ sung runs/mock/20261219T151853Z-55c2f662/ đạt1/1 với0 SDK, dùng nguyên c06/oracles và mock staff adapter trên DB cách ly. Nguồn c0640ae. Đặt C06-EXTRACTION-READY; historical real15/17 vẫn giữ nguyên, không cộng2 probes. Cần leader cho phép fresh official10x3 sau đó; không tự chạy vì quota còn dành video/audit. Model-only extraction vẫn omit ID; thành công là host recovery, không tuyên bố model cải thiện.

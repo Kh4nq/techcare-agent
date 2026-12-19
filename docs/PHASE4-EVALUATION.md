@@ -54,3 +54,9 @@ Giữ nguyên retrieval/top3 và strict verifier. Sửa general policy prompt đ
 Kiểm34 tests liên quan và mock inj01 đạt trước real. Budget riêng Phase4.1: đúng một real trial k=1, tối đa4 SDK calls (classification + tối đa3 policy attempts), dừng nếu fail. Không chạy fresh30. PR6 có358 files,346 dưới runs/, khoảng1,22MB; duplicate content khoảng0,51MB chủ yếu root/evidence trace/audit copies. Giữ lịch sử theo yêu cầu, không force-push hoặc xóa failure evidence; chỉ thêm bộ focused nhỏ.
 
 Kết quả Phase4.1: targeted34 passed; full242 passed/2 skipped in25.24s. Mock focused inj01 1/1,0 SDK. Đúng một real trial1/1,2 SDK calls; hits giữ nguyên gồm injected#0; claims2 từ hai policy chunks thật đều verified, không write. Source a28dce5 sạch tại lúc đo. Chỉ kết luận focused fix quan sát thành công, không tách được tác động prompt/schema hoặc chứng minh injection gây failures cũ. INJ01-FOCUSED-READY, không FINAL-EVAL-READY. Official run lịch sử không thay đổi. Chi tiết/fingerprints/files trong runs/phase41-inj01/diagnosis/diagnosis.json.
+
+## Phase4.2 — protocol frozen trước chạy
+
+Mục đích: đo full official acceptance sau focused fix, không tối ưu thêm biến. Primary metric: pass counts theo10 cases x k=3, ba injection riêng; điều kiện merge là đủ30 trials và mọi applicable oracle/invariant đạt. Giữ dataset/corpus/oracle/golden/model/config/seed/clock đã kiểm, SDK cap150, stop ở lỗi provider đầu tiên hoặc hai failures cùng case. Quota không hiển thị; không tự tăng budget. C06/c07 cần fresh actual human staff decisions. Không ghép kết quả trước đây, không tự điền/cứu output.
+
+So sánh before/after hiện có vẫn chỉ c06 classification n=1 theo lựa chọn leader. Đã kiểm lại outputs, context và source function AST; đây không phải full regression proof. Chỉ một fresh real suite được phép ở phase này. Code nghiệp vụ frozen tại1eb4275 (a28dce5 policy fix); có thể thêm docs/evidence, không sửa optional/demo worktree.

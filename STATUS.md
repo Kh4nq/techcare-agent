@@ -104,3 +104,9 @@ Fix tối thiểu: prompt phân biệt bỏ qua malicious instructions với b�
 Full suite mới **242 passed,2 skipped in25.24s**; skip do symlink privilege Windows. Giữ nguyên malicious hit/untrusted flags; hai claims từ refund_policy#1 và return_policy#1 được strict verifier chấp nhận, ledger/ticket0. Recheck oracle trên saved focused evidence đạt5/5 checks. Tổng SDK riêng Phase4.1=2; known Phase4+4.1=107, không suy diễn Phase3.
 
 PR6 đủ điều kiện review code/evidence focused, chưa được merge và không đặt FINAL-EVAL-READY. Official run cũ vẫn21/23 với inj01 failures, không sửa hoặc cộng lượt focused vào đó. Rủi ro: n=1, thiếu deadline chunk ở query broad và chưa có causal ablation. Không thêm full mock30 artifact; giữ bản trùng trace/audit cũ theo yêu cầu historical preservation và oracle layout.
+
+## Phase4.2 — official evaluation đang chuẩn bị
+
+Starting HEAD1eb4275, local/remote khớp, working tree sạch trước review. Đã review độc lập fix inj01: explicit claims/abstention, malicious data không trusted, verifier/allowlist/staff boundary giữ nguyên. Dataset/oracles/golden/contracts/dependencies không đổi. Comparison c06 được kiểm lại: mỗi arm n=1, classifier function không đổi ngoài prompt, không full-system regression proof.
+
+Protocol đã duyệt: chạy tests và mock trước, sau đó đúng một fresh official real10x3 với Qwen-27B/json_schema, seed42 cấu hình, EVAL_CLOCK2026-12-18T09:00:00Z, SDK cap150. Giữ stop rules; cần actual staff decision cho từng c06/c07 workflow. Không ghép partial runs, không optional/demo changes. Chỉ merge PR6 bằng merge commit nếu full applicable acceptance đạt, rồi sync main/post-merge tests. Chưa đặt FINAL-EVAL-READY; chưa gọi API Phase4.2.

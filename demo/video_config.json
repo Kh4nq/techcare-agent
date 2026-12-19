@@ -1,0 +1,50 @@
+{
+  "project": "TechCare Agent",
+  "project_subtitle": "Hệ thống Helpdesk AI An toàn — Đồ án Agentic Engineering",
+  "institution": "HCMUS — Agentic Engineering",
+  "repo_url": "https://github.com/Kh4nq/techcare-agent",
+  "team": [],
+  "evaluation_sources": {
+    "mock_summary_path": "runs/mock/20261219T145746Z-f1f557d9/summary.json",
+    "retrieval_path": "runs/m03-retrieval/20261219T150007Z/retrieval.json",
+    "real_summary_path": "runs/real/20261219T152549Z-d12c2e7b/summary.json",
+    "real_manifest_path": "runs/real/20261219T152549Z-d12c2e7b/manifest.json",
+    "real_partial_progress_path": "runs/real/20261219T100332Z-747c28e9/progress.json",
+    "comparison_path": "runs/phase4-comparison/intent-before-after/comparison.json",
+    "real_eval_note": "Đánh giá Real LLM chính thức (Phase 4.4, Qwen-27B): 30/30 passed, pass^3 = 10/10, 78/100 SDK calls. So sánh trước/sau focused intent c06 (n=1): 0/1 → 1/1 (không kết luận full-suite regression)."
+  },
+  "voice_profile": {
+    "recovered_from": "ExMa VoiceV2 & AnimationV3 final video",
+    "provider": "microsoft_edge_read_aloud",
+    "library": "edge-tts",
+    "library_version_verified": "7.4.2",
+    "voice_id": "vi-VN-NamMinhNeural",
+    "voice_display_name": "Nam Minh (vi-VN, Male)",
+    "rate": "-5%",
+    "boundary": "WordBoundary",
+    "receive_timeout_sec": 45,
+    "asyncio_timeout_sec": 85,
+    "max_retries": 5,
+    "concurrency": 1,
+    "sample_rate_hz": 48000,
+    "loudness_target_lufs": -18.0,
+    "true_peak_dbtp": -2.0,
+    "lra": 9.0,
+    "aac_bitrate": "192k",
+    "exma_lib_hint": "D:/vscode/exma-ai-template3/.local/video-demo/voice-upgrade/lib",
+    "authorized_for_generation": true
+  },
+  "narration": {
+    "manifest_path": "demo/narration_manifest.json",
+    "cache_dir": ".local/demo/audio_cache",
+    "tts_mode": "edge_tts_nam_minh",
+    "audio_file": null
+  },
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "max_duration_seconds": 180,
+    "target_duration_seconds": 170
+  }
+}

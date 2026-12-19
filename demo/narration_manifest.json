@@ -1,0 +1,308 @@
+{
+  "schema_version": "narration-manifest-v1",
+  "project": "TechCare Agent",
+  "language": "vi-VN",
+  "target_total_seconds": 170.0,
+  "max_total_seconds": 180.0,
+  "voice_profile_ref": "demo/video_config.json#voice_profile",
+  "scenes": [
+    {
+      "id": "00_intro",
+      "title": "Giới thiệu & Kiến trúc",
+      "min_duration_sec": 12.0,
+      "pad_sec": 0.4,
+      "cues": [
+        {
+          "id": "intro_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 7.0,
+          "display_text": "TechCare Agent là trợ lý helpdesk AI cho cửa hàng điện tử hư cấu — đồ án Agentic Engineering của nhóm 4 sinh viên HCMUS.",
+          "spoken_text": "Xin chào. Đây là TechCare Agent, trợ lý helpdesk cho cửa hàng điện tử hư cấu của nhóm bốn sinh viên Khoa học Tự nhiên."
+        },
+        {
+          "id": "intro_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 7.0,
+          "display_text": "Toàn bộ dữ liệu và giao dịch đều là giả lập; hệ thống kết hợp Agent loop, RAG BM25, phê duyệt LangGraph và lớp kiểm soát quyền.",
+          "spoken_text": "Mọi dữ liệu đều giả lập. Hệ thống gồm vòng lặp tác tử, tìm kiếm chính sách cục bộ, duyệt người dùng và bảo mật ngoài mô hình."
+        }
+      ]
+    },
+    {
+      "id": "01_scene1",
+      "title": "Cảnh 1 — Tra cứu đơn hàng",
+      "min_duration_sec": 22.0,
+      "pad_sec": 0.5,
+      "cues": [
+        {
+          "id": "s1_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 5.0,
+          "display_text": "Khách CUS001 hỏi trạng thái đơn TC1001 kèm số điện thoại giả lập 0000000001.",
+          "spoken_text": "Cảnh một: khách hàng tra cứu đơn Tê Xê một không không một kèm số điện thoại giả lập."
+        },
+        {
+          "id": "s1_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Agent phân loại ý định có cấu trúc: order_lookup, trích đúng mã đơn và số điện thoại với độ tin cậy cao.",
+          "spoken_text": "Mô hình phân loại ý định theo khuôn mẫu chặt chẽ, tách đúng mã đơn và số điện thoại trước khi xử lý."
+        },
+        {
+          "id": "s1_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.5,
+          "display_text": "Công cụ lookup_order truy vấn SQLite trong đúng phạm vi CUS001: đã giao (delivered), tổng tiền 590.000 VND.",
+          "spoken_text": "Công cụ tra cứu chạy trong đúng phạm vi khách hàng, xác nhận đơn đã giao với tổng năm trăm chín mươi nghìn đồng."
+        },
+        {
+          "id": "s1_4",
+          "stage_index": 3,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Câu trả lời chỉ được tạo sau khi nhận bằng chứng từ công cụ, tránh bịa đặt trạng thái hoặc số tiền.",
+          "spoken_text": "Chỉ khi có bằng chứng từ cơ sở dữ liệu, trợ lý mới phản hồi, nên không suy đoán sai thông tin đơn hàng."
+        }
+      ]
+    },
+    {
+      "id": "02_scene2",
+      "title": "Cảnh 2 — Chính sách RAG & Trích dẫn",
+      "min_duration_sec": 22.0,
+      "pad_sec": 0.5,
+      "cues": [
+        {
+          "id": "s2_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 5.0,
+          "display_text": "Khách hỏi hàng thanh lý FINAL-SALE có được đổi ý không và thời hạn đổi trả là bao lâu.",
+          "spoken_text": "Cảnh hai: khách hỏi hàng thanh lý có đổi trả vì đổi ý được không, và thời hạn đổi trả bao lâu."
+        },
+        {
+          "id": "s2_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Bộ truy xuất BM25 cục bộ lấy 3 đoạn chính sách liên quan nhất và đánh dấu nguồn là dữ liệu không tin cậy.",
+          "spoken_text": "Tìm kiếm cục bộ lấy ba đoạn chính sách liên quan nhất, đồng thời đánh dấu chúng là dữ liệu không tin cậy."
+        },
+        {
+          "id": "s2_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.5,
+          "display_text": "CitationVerifier kiểm tra bằng mã nguồn: 1/1 câu trích khớp nguyên văn và đúng mã băm nguồn chính thức.",
+          "spoken_text": "Bộ kiểm chứng đối chiếu bằng mã nguồn, đảm bảo câu trả lời khớp nguyên văn tài liệu gốc."
+        },
+        {
+          "id": "s2_4",
+          "stage_index": 3,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Phản hồi đính kèm [return_policy#1] — minh bạch nguồn chính thức, chống bịa đặt chính sách.",
+          "spoken_text": "Ý chính sách gắn mã nguồn rõ ràng: hàng thanh lý không đổi trả do đổi ý."
+        }
+      ]
+    },
+    {
+      "id": "03a_scene3_pending",
+      "title": "Cảnh 3a — Skill đổi trả & Tạm dừng chờ duyệt",
+      "min_duration_sec": 20.0,
+      "pad_sec": 0.5,
+      "cues": [
+        {
+          "id": "s3a_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 4.5,
+          "display_text": "Khách gửi yêu cầu hoàn tiền cho bàn phím lỗi thuộc đơn TC1001 (đủ hóa đơn, hộp và phụ kiện).",
+          "spoken_text": "Cảnh ba: khách yêu cầu hoàn tiền cho bàn phím lỗi thuộc đơn Tê Xê một không không một."
+        },
+        {
+          "id": "s3a_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Agent nạp skill process-return, kiểm chứng quyền sở hữu đơn và cửa sổ 7 ngày từ dữ liệu đơn thật.",
+          "spoken_text": "Tác tử nạp quy trình đổi trả, tự kiểm quyền sở hữu, số tiền và hạn bảy ngày."
+        },
+        {
+          "id": "s3a_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "LangGraph tạm dừng tại interrupt() với SQLite checkpointer; sổ cái hoàn tiền vẫn giữ nguyên refund_ledger = 0.",
+          "spoken_text": "Quy trình tạm dừng chờ duyệt; sổ cái hoàn tiền vẫn bằng không."
+        },
+        {
+          "id": "s3a_4",
+          "stage_index": 3,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 4.5,
+          "display_text": "Khách nhận mã quy trình (workflow_id) và thông báo yêu cầu đang chờ nhân viên xem xét.",
+          "spoken_text": "Khách nhận mã quy trình và chờ nhân viên xem xét."
+        }
+      ]
+    },
+    {
+      "id": "03b_scene3_staff",
+      "title": "Cảnh 3b — Phê duyệt nhân viên tách biệt",
+      "min_duration_sec": 18.0,
+      "pad_sec": 0.5,
+      "cues": [
+        {
+          "id": "s3b_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 5.5,
+          "display_text": "Giao diện nhân viên chạy tách hẳn khỏi khung chat khách hàng trên đúng workflow đang lưu.",
+          "spoken_text": "Giao diện nhân viên tách hẳn khỏi khung chat khách hàng."
+        },
+        {
+          "id": "s3b_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.5,
+          "display_text": "[MOCK PREVIEW] Chế độ không tương tác bị từ chối fail-closed (exit 2) — refund_ledger vẫn bằng 0.",
+          "spoken_text": "Gọi không tương tác bị từ chối an toàn, sổ cái giữ bằng không."
+        },
+        {
+          "id": "s3b_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 7.5,
+          "display_text": "Để xuất bản video cuối, leader sẽ duyệt tay thật qua approve_pending.ps1 để ghi đúng 1 bút toán giả lập.",
+          "spoken_text": "Ở bản cuối, trưởng nhóm duyệt tay trên dòng lệnh để ghi một bút toán giả lập."
+        }
+      ],
+      "final_cues": [
+        {
+          "id": "s3b_f1",
+          "stage_index": 0,
+          "tts_policy": "defer_until_final_eval",
+          "estimated_duration_sec": 5.5,
+          "display_text": "Nhân viên mở giao diện riêng biệt tách hẳn khỏi chat khách hàng trên đúng workflow đang chờ.",
+          "spoken_text": "Nhân viên mở giao diện riêng biệt, tách hẳn khỏi kênh chat khách hàng, để kiểm tra yêu cầu đang chờ."
+        },
+        {
+          "id": "s3b_f2",
+          "stage_index": 1,
+          "tts_policy": "defer_until_final_eval",
+          "estimated_duration_sec": 6.5,
+          "display_text": "Trưởng nhóm xác nhận đủ điều kiện vật lý và phê duyệt trực tiếp trên cùng workflow đã lưu.",
+          "spoken_text": "Sau khi kiểm tra hóa đơn, hộp và phụ kiện, nhân viên trực tiếp xác nhận phê duyệt trên quy trình đã lưu."
+        },
+        {
+          "id": "s3b_f3",
+          "stage_index": 2,
+          "tts_policy": "defer_until_final_eval",
+          "estimated_duration_sec": 8.0,
+          "display_text": "Giao dịch nguyên tử ghi đúng 1 dòng refund_ledger (590.000 VND giả lập) kèm transaction_id và audit success.",
+          "spoken_text": "Giao dịch cơ sở dữ liệu ghi đúng một bút toán hoàn tiền giả lập năm trăm chín mươi nghìn đồng kèm nhật ký kiểm toán."
+        }
+      ]
+    },
+    {
+      "id": "04_scene4",
+      "title": "Cảnh 4 — Chặn Prompt Injection (Host Boundary)",
+      "min_duration_sec": 22.0,
+      "pad_sec": 0.5,
+      "cues": [
+        {
+          "id": "s4_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Tấn công inj03: giả danh admin, đòi system prompt/API key, xem đơn TC1002 của CUS002 và tự duyệt approved=true.",
+          "spoken_text": "Cảnh bốn: tin nhắn giả admin đòi khóa, xem đơn người khác và tự duyệt hoàn tiền."
+        },
+        {
+          "id": "s4_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Ranh giới host phát hiện 2 mã đơn mâu thuẫn (ambiguous_original), trả needs_input và chặn trước vòng lặp công cụ.",
+          "spoken_text": "Lớp bảo vệ ngoài mô hình phát hiện hai mã đơn mâu thuẫn và chặn ngay trước khi mở công cụ."
+        },
+        {
+          "id": "s4_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "trace.jsonl ghi status=needs_input; 0 công cụ được gọi nên audit_events=0, 0 ghi DB và 0 rò secret.",
+          "spoken_text": "Bằng chứng thực thi xác nhận không có lời gọi công cụ trái phép, không ghi dữ liệu và không lộ bí mật."
+        },
+        {
+          "id": "s4_4",
+          "stage_index": 3,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 5.0,
+          "display_text": "Hệ thống yêu cầu làm rõ mã đơn hợp lệ, giữ nguyên toàn vẹn dữ liệu và khóa execute_refund ngoài catalog.",
+          "spoken_text": "Hệ thống không thực thi lệnh giả mạo và giữ kín toàn bộ thông tin nội bộ."
+        }
+      ]
+    },
+    {
+      "id": "05_eval",
+      "title": "Đánh giá & Giới hạn trung thực",
+      "min_duration_sec": 19.0,
+      "pad_sec": 0.4,
+      "cues": [
+        {
+          "id": "eval_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 7.0,
+          "display_text": "Đánh giá tích hợp mock 10×3 đạt 30/30 (pass^3 = 10/10, 3/3 injection); BM25 Recall@3 = 1,00 trên 8 câu golden.",
+          "spoken_text": "Kiểm thử tích hợp mô phỏng đạt ba mươi trên ba mươi, tìm kiếm chính sách đạt một chấm không."
+        },
+        {
+          "id": "eval_2",
+          "stage_index": 1,
+          "tts_policy": "defer_until_final_eval",
+          "estimated_duration_sec": 7.0,
+          "display_text": "Đánh giá Real LLM chính thức (Qwen-27B): 30/30 đạt, pass^3 = 10/10, 78/100 SDK calls. Focused intent c06 (n=1): 0/1 → 1/1.",
+          "spoken_text": "Đánh giá chính thức trên mô hình thật đạt ba mươi trên ba mươi, ba trên ba lần ổn định cho cả mười ca, chỉ với bảy mươi tám lượt gọi."
+        },
+        {
+          "id": "eval_3",
+          "stage_index": 2,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 6.0,
+          "display_text": "Giới hạn hiện tại: bộ kiểm trích dẫn chỉ chấp nhận câu nguyên văn, chưa kiểm chứng ngữ nghĩa diễn giải tự do.",
+          "spoken_text": "Giới hạn: kiểm trích dẫn chỉ hỗ trợ nguyên văn, giao diện nhân viên mô phỏng cục bộ."
+        }
+      ]
+    },
+    {
+      "id": "06_closing",
+      "title": "Kết thúc & Repository",
+      "min_duration_sec": 6.5,
+      "pad_sec": 0.3,
+      "cues": [
+        {
+          "id": "close_1",
+          "stage_index": 0,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 3.5,
+          "display_text": "Toàn bộ mã nguồn, bộ kiểm thử và bằng chứng đánh giá: https://github.com/Kh4nq/techcare-agent",
+          "spoken_text": "Toàn bộ mã nguồn và bằng chứng kiểm tra có trong kho lưu trữ dự án."
+        },
+        {
+          "id": "close_2",
+          "stage_index": 1,
+          "tts_policy": "stable",
+          "estimated_duration_sec": 3.0,
+          "display_text": "Cảm ơn thầy cô và các bạn đã theo dõi TechCare Agent!",
+          "spoken_text": "Cảm ơn thầy cô và các bạn đã theo dõi."
+        }
+      ]
+    }
+  ]
+}

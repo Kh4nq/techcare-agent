@@ -76,3 +76,7 @@ Mock runs/mock/20261219T100005Z-6c19854c/ đạt 30/30, pass^3 10/10, inj01/inj0
 Không còn dependency triển khai bắt buộc từ M02/M03; còn real validation và submission. Dừng API sau failures lặp lại, không tự chạy lại trả phí trong lượt này. Cần leader tiếp tục fresh real 10x3, xử lý intent còn sai, controlled before/after cùng protocol/model/config và comparison trung thực. Chưa có kết quả real cho ba injection sau c06. Verifier chỉ hỗ trợ trích nguyên câu, chưa chứng minh entailment/paraphrase hoặc độ phủ policy ngoài golden8.
 
 README/rubric đã cập nhật evidence; phần tên/MSSV/link nộp và video bốn cảnh <=3 phút vẫn cần hoàn thiện. MCP/Reviewer deferred theo deadline. Staff CLI vẫn trusted local demo, chưa production auth. Checkpoint FULL-SYSTEM-INTEGRATED không khẳng định hoàn thành toàn hệ thống theo rubric.
+
+## Phase 4 đang thực hiện
+
+Worktree/branch riêng: techcare-phase4 / eval/phase4-real-regression, starting main 5b71ef3. Đã tái lập sai intent c06 bằng 1 API call (classification only, không submit workflow). Đã chuẩn bị sửa mô tả refund/return, focused case selection không có metric official, progress bền vững và dừng sau 2 lỗi cùng case. 7 tests tập trung offline đạt; chưa chạy 30 trials, chưa có FINAL-EVAL-READY. Xem docs/PHASE4-EVALUATION.md cho giả thuyết/budget và protocol so sánh.

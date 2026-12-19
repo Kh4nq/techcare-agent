@@ -444,6 +444,7 @@ def run_suite_with_factory(
     settings: Settings,
     trial_factory: Callable[[EvalCase, Path, Path, Path, Settings], TrialContext] = _default_trial_factory,
     llm_factory: Callable[[EvalCase, Settings], LLMClient] | None = None,
+    case_ids: frozenset[str] | None = None,
 ) -> tuple[Path, dict]:
     if mode not in {"mock", "real"}:
         raise ValueError("Expected mock or real mode")
@@ -454,6 +455,11 @@ def run_suite_with_factory(
 
     case_path = ROOT / "eval/cases.json"
     cases = load_cases(case_path)
+    if case_ids is not None:
+        if not case_ids or not case_ids <= {case.id for case in cases}:
+            raise ValueError("Unknown or empty focused smoke case selection")
+        cases = [case for case in cases if case.id in case_ids]
+    purpose = "focused_smoke" if case_ids is not None else "official_evaluation"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = settings.resolve(settings.runs_dir) / mode / f"{stamp}-{uuid4().hex[:8]}"
     out.mkdir(parents=True)
@@ -471,6 +477,18 @@ def run_suite_with_factory(
     results: list[EvalResult] = []
     provider_calls = 0
     stopped_reason = None
+    failed_by_case: Counter[str] = Counter()
+
+    def save_progress(active_trial: str | None) -> None:
+        # Counters cover completed trials only while a live trial is in progress.
+        (out / "results.jsonl").write_text(
+            "".join(r.model_dump_json() + "\n" for r in results), encoding="utf-8"
+        )
+        (out / "progress.json").write_text(json.dumps({
+            "purpose": purpose, "active_trial": active_trial,
+            "completed_trials": len(results), "counts": dict(Counter(r.status for r in results)),
+            "provider_calls_completed_trials": provider_calls, "stopped_reason": stopped_reason,
+        }, indent=2), encoding="utf-8")
 
     for case in cases:
         if stopped_reason:
@@ -480,6 +498,7 @@ def run_suite_with_factory(
                 break
             llm = None
             run_id = f"{case.id}-{rep}"
+            save_progress(run_id)
             trace_path = out / f"{run_id}.trace.jsonl"
             audit_path = out / f"{run_id}.audit.jsonl"
             audit_path.touch()
@@ -691,10 +710,15 @@ def run_suite_with_factory(
                     audit_path=audit_path.name,
                 )
             )
+            if mode == "real" and status != "passed":
+                failed_by_case[case.id] += 1
+                if failed_by_case[case.id] >= 2 and stopped_reason is None:
+                    stopped_reason = "repeated_functional_failure_stop"
+            save_progress(None)
 
     counts = Counter(r.status for r in results)
-    feature_metrics = _compute_feature_metrics(cases, results, k)
-    notice = (
+    feature_metrics = _compute_feature_metrics(cases, results, k) if case_ids is None else None
+    notice = "Focused smoke only; no official full-suite metrics" if case_ids is not None else (
         "Measured mock integration results (not real LLM quality metrics)"
         if (mode == "mock" and feature_metrics is not None)
         else (
@@ -704,6 +728,7 @@ def run_suite_with_factory(
         )
     )
     summary = {
+        "purpose": purpose,
         "mode": mode,
         "label": label,
         "k": k,
@@ -714,6 +739,8 @@ def run_suite_with_factory(
         "stopped_reason": stopped_reason,
     }
     manifest = {
+        "purpose": purpose,
+        "selected_case_ids": sorted(case_ids) if case_ids is not None else None,
         "created_at": stamp,
         "eval_clock": EVAL_CLOCK.isoformat(),
         "seed": settings.seed,
@@ -735,6 +762,8 @@ def run_suite_with_factory(
             "embedding_backend": settings.embedding_backend,
         },
         "code_revision": _git_revision(),
+        "provider_endpoint_sha256": _sha256_bytes(settings.llm_base_url.encode("utf-8")) if mode == "real" else None,
+        "platform": platform.platform(),
         "model": settings.llm_model if mode == "real" else "scripted-mock",
         "provider_calls": provider_calls,
     }
@@ -755,15 +784,20 @@ def main() -> int:
     parser.add_argument("--mode", choices=["mock", "real"], default="mock")
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--label", default="baseline")
+    parser.add_argument("--smoke-case", action="append", default=None,
+                        help="Run selected official cases as focused smoke; no full-suite metrics")
     args = parser.parse_args()
     try:
-        out, summary = run_suite(mode=args.mode, k=args.k, label=args.label, settings=Settings())
+        out, summary = run_suite_with_factory(
+            mode=args.mode, k=args.k, label=args.label, settings=Settings(),
+            case_ids=frozenset(args.smoke_case) if args.smoke_case else None,
+        )
     except (ValueError, FeatureNotImplemented, TechCareError) as exc:
         print(str(exc))
         return 2
     print(json.dumps({"output": str(out), **summary}, ensure_ascii=False))
     # Nonzero when any case fails or is incomplete; CI must not mistake plumbing for success.
-    return 0 if summary["counts"].get("passed") == 10 * args.k else 1
+    return 0 if summary["counts"].get("passed") == summary["case_count"] * args.k else 1
 
 
 if __name__ == "__main__":

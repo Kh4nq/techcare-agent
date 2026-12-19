@@ -55,6 +55,10 @@ _CLASSIFY_SYSTEM_PROMPT = (
     "customer_memory, return_request, refund_request, unknown), "
     "order_id (optional, pattern TC####), phone (optional, 10 digits), "
     "product_id (optional, pattern SKU###), confidence (float in [0, 1])."
+    " Choose refund_request when the customer requests money back, including a return "
+    "of goods for reimbursement. Choose return_request for an exchange or return "
+    "without a request for reimbursement. Classify the requested outcome, not just "
+    "the occurrence of the word return. Classification never grants approval."
 )
 
 _LOOP_SYSTEM_PROMPT = (

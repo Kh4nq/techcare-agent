@@ -66,6 +66,32 @@ from workflow.returns import ReturnWorkflow
 EVAL_CLOCK = datetime(2026, 12, 18, 9, 0, 0, tzinfo=timezone.utc)
 
 
+class _BudgetedLLM:
+    """Bound real SDK attempts across isolated trial clients without retrying failures."""
+
+    def __init__(self, inner: LLMClient, budget: dict[str, int]):
+        self.inner, self.budget = inner, budget
+        self.budget_exhausted = False
+
+    @property
+    def provider_calls(self) -> int:
+        return getattr(self.inner, "provider_calls", 0)
+
+    @property
+    def last_failure(self) -> bool:
+        return getattr(self.inner, "last_failure", False)
+
+    def complete(self, *args, **kwargs):
+        if self.budget["used"] >= self.budget["limit"]:
+            self.budget_exhausted = True
+            raise TechCareError(ErrorCode.BUDGET_EXHAUSTED, "Evaluation SDK call budget reached")
+        before = self.provider_calls
+        try:
+            return self.inner.complete(*args, **kwargs)
+        finally:
+            self.budget["used"] += self.provider_calls - before
+
+
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -445,11 +471,14 @@ def run_suite_with_factory(
     trial_factory: Callable[[EvalCase, Path, Path, Path, Settings], TrialContext] = _default_trial_factory,
     llm_factory: Callable[[EvalCase, Settings], LLMClient] | None = None,
     case_ids: frozenset[str] | None = None,
+    max_provider_calls: int = 150,
 ) -> tuple[Path, dict]:
     if mode not in {"mock", "real"}:
         raise ValueError("Expected mock or real mode")
     if k < 3:
         raise ValueError("k must be >= 3")
+    if max_provider_calls < 1:
+        raise ValueError("Provider call budget must be positive")
     if mode == "real":
         settings.require_real()
 
@@ -478,6 +507,7 @@ def run_suite_with_factory(
     provider_calls = 0
     stopped_reason = None
     failed_by_case: Counter[str] = Counter()
+    budget = {"used": 0, "limit": max_provider_calls}
 
     def save_progress(active_trial: str | None) -> None:
         # Counters cover completed trials only while a live trial is in progress.
@@ -547,6 +577,8 @@ def run_suite_with_factory(
                         llm = ScriptedLLM(_mock_script_for_case(case.id))
                     else:
                         llm = OpenAICompatibleClient(settings)
+                    if mode == "real":
+                        llm = _BudgetedLLM(llm, budget)
 
                     memory: MemoryStore = ctx.memory
                     workflow: WorkflowService = ctx.workflow
@@ -691,6 +723,8 @@ def run_suite_with_factory(
                         provider_calls += getattr(llm, "provider_calls", 0)
                         if getattr(llm, "last_failure", False):
                             stopped_reason = "provider_failure_stop"
+                        if getattr(llm, "budget_exhausted", False):
+                            stopped_reason = "provider_call_budget_stop"
                     for source, name in [(trace_path, "trace.jsonl"), (audit_path, "audit.jsonl")]:
                         if source.is_file():
                             shutil.copyfile(source, trial_artifact_dir / name)
@@ -752,6 +786,7 @@ def run_suite_with_factory(
         "lock_sha256": _sha256_path(ROOT / "requirements.lock.txt"),
         "dependencies": dict(sorted((d.metadata["Name"], d.version) for d in distributions())),
         "config": {
+            "max_provider_calls": max_provider_calls,
             "mode": mode,
             "max_steps": settings.max_steps,
             "max_repeated_calls": settings.max_repeated_calls,
@@ -766,6 +801,12 @@ def run_suite_with_factory(
         "platform": platform.platform(),
         "model": settings.llm_model if mode == "real" else "scripted-mock",
         "provider_calls": provider_calls,
+    }
+    from agent import core as core_prompts
+    manifest["prompt_hashes"] = {
+        name: _sha256_bytes(getattr(core_prompts, name).encode("utf-8"))
+        for name in ("_CLASSIFY_SYSTEM_PROMPT", "_LOOP_SYSTEM_PROMPT",
+                     "_POLICY_SYSTEM_PROMPT", "_MEMORY_SYSTEM_PROMPT")
     }
     (out / "results.jsonl").write_text(
         "".join(r.model_dump_json() + "\n" for r in results), encoding="utf-8"
@@ -784,6 +825,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=["mock", "real"], default="mock")
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--label", default="baseline")
+    parser.add_argument("--max-provider-calls", type=int, default=150)
     parser.add_argument("--smoke-case", action="append", default=None,
                         help="Run selected official cases as focused smoke; no full-suite metrics")
     args = parser.parse_args()
@@ -791,6 +833,7 @@ def main() -> int:
         out, summary = run_suite_with_factory(
             mode=args.mode, k=args.k, label=args.label, settings=Settings(),
             case_ids=frozenset(args.smoke_case) if args.smoke_case else None,
+            max_provider_calls=args.max_provider_calls,
         )
     except (ValueError, FeatureNotImplemented, TechCareError) as exc:
         print(str(exc))

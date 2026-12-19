@@ -58,3 +58,25 @@ def test_comparison_rejects_changed_runtime_configuration(tmp_path):
         }))
     with pytest.raises(ValueError, match="config"):
         compare(before, after)
+
+
+def test_sdk_budget_is_shared_across_trial_clients():
+    from common.errors import TechCareError
+    from eval.runner import _BudgetedLLM
+
+    class Provider:
+        provider_calls = 0
+
+        def complete(self):
+            self.provider_calls += 1
+            return LLMReply(content="ok")
+
+    budget = {"used": 0, "limit": 2}
+    first, second = _BudgetedLLM(Provider(), budget), _BudgetedLLM(Provider(), budget)
+    first.complete()
+    second.complete()
+    with pytest.raises(TechCareError, match="budget"):
+        first.complete()
+    assert budget["used"] == 2
+    assert first.provider_calls == second.provider_calls == 1
+    assert first.budget_exhausted

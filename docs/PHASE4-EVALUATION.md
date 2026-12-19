@@ -24,4 +24,4 @@ Save source revision/diff fingerprints, prompt hashes, cases/corpus/golden/lock 
 
 ## Results
 
-Pending focused checks and official paired runs. FINAL-EVAL-READY is not set.
+Corrected c06 classification smoke passed with one SDK call; original classifier smoke failed with one SDK call. Neither probe submitted a workflow. Focused c03/c04 and official paired runs remain pending. FINAL-EVAL-READY is not set.

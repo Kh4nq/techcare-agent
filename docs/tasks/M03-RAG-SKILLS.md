@@ -123,6 +123,34 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
 
 ## 15. Progress và handoff
 
-- Chưa triển khai nghiệp vụ.
-- Nhánh và thay đổi chính đang chờ cập nhật.
-- Lệnh smoke test, kết quả và phần còn thiếu đang chờ cập nhật.
+Trạng thái ngày 2026-12-19, nhánh `feat/m03-rag-skills`, chưa commit.
+
+**Đã triển khai (mock-free, corpus thật):**
+- `rag/retriever.py`: ingest H2 từ `data/policies/*.md`, 12 chunk `faq#0`…`warranty#1`, SHA256 UTF-8, `source_path` tương đối repo, `trusted=False`. BM25 thuần Python (k1=1.5, b=0.75), tie-break ổn định, `top_k` trong [1, 10].
+- `rag/citations.py`: verifier kiểm ID thuộc hits, digest, quote là substring nguyên văn, mỗi claim có citation. `format_claims` sinh `[chunk_id]` sau verify.
+- `eval/retrieval.py`: `evaluate_recall` trả macro Recall@3 và per-query; CLI `python -m eval.retrieval` ghi `runs/m03-retrieval/<UTC>/retrieval.json`, không ghi đè.
+- `tests/test_m03_rag_skills.py` (đã viết lại) và `tests/test_m03_eval_retrieval.py` (mới).
+
+**Lệnh đã chạy và kết quả thật:**
+- `.\.venv\Scripts\python.exe -m pytest -q tests/test_m03_rag_skills.py tests/test_m03_eval_retrieval.py` → 40 passed.
+- `.\.venv\Scripts\python.exe -m pytest -q` (toàn repo) → 159 passed (trước khi thêm loader).
+- `.\.venv\Scripts\python.exe -m eval.retrieval` → exit 0, `macro_recall_at_3=1.0` (8/8 câu golden có gold trong top 3; mỗi câu có một gold nên bằng hit-rate@3). Báo cáo: `runs/m03-retrieval/20261219T081200Z/retrieval.json` (thư mục `runs/` không commit).
+- Lưu ý: golden 8 câu được viết cùng corpus, BM25 chưa tune, nên con số này chỉ là baseline trên bộ nhỏ, không phải kết luận chất lượng.
+
+**Quyết định tự chọn, cần leader xác nhận (chờ duyệt):**
+1. Claim rỗng → `empty_claims`, `valid=False`. Chưa có cách biểu diễn "không có căn cứ" vì `_PolicyAnswerOutput` (agent/core.py) yêu cầu `claims` ≥ 1 và schema là shared contract.
+2. Hybrid search (lab Bài 4 nêu hybrid) chưa làm. Giữ BM25 theo ADR04; cần chốt nếu môn học yêu cầu hybrid.
+3. Golden abstention 3–5 câu không có đáp án (khuyến nghị Bài 4) chưa thêm. Cần quyết định trước baseline.
+4. `heading_path` chưa có trong `RagChunk`; heading nằm trong text. Thêm trường là đổi contract.
+5. Preamble và H1 không tạo chunk. Fenced code không mở section mới.
+6. `source_path` của thư mục ngoài repo là `<dir>/<file>`.
+7. Thứ tự kiểm trong `search`: validate `top_k` → kiểm đã ingest → query rỗng trả `[]`.
+8. `top_k` tối đa 10 ở retriever; caller (`search_policy`, eval) dùng 3.
+
+**Còn thiếu / ngoài phạm vi M03 này:**
+- `skills/loader.py`: `catalog()` và `load_skill()` theo allowlist regex, front matter LF/CRLF, khóa lạ được bỏ qua, `name` phải khớp thư mục, kiểm đường dẫn bằng `resolve()`. Test trong `tests/test_m03_skills_loader.py`: 17 passed, 2 skipped. **Hai ca symlink thoát root bị skip vì Windows không cấp quyền tạo symlink; chưa xác minh thực tế.**
+- Toàn repo sau khi ghép: `.\.venv\Scripts\python.exe -m pytest -q` → 188 passed, 2 skipped. `main.py check` → `provider_calls: 0`.
+- `TODO-M03-SKILL-VALIDATE` trong `SKILL.md` giữ nguyên; bước 5–8 thuộc M04.
+- Embedding, hybrid, Reviewer ngữ nghĩa, eval toàn hệ thống và so sánh before/after thuộc M01.
+
+**Bước tiếp theo đề xuất:** leader chốt các mục 1–4; sau đó M01 ghép `LocalRetriever` đã ingest vào `compose_runtime`, và chạy eval toàn hệ thống.

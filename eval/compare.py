@@ -31,7 +31,8 @@ def compare(before: Path, after: Path) -> dict:
         raise ValueError("Cases changed; run a new paired baseline")
     if summaries[0]["k"] < 3 or summaries[0]["case_count"] != 10:
         raise ValueError("Expected 10 cases and k >= 3")
-    for key in ("golden_sha256", "corpus_sha256", "lock_sha256", "model", "eval_clock", "seed"):
+    for key in ("golden_sha256", "corpus_sha256", "lock_sha256", "model", "eval_clock", "seed",
+                "config", "provider_endpoint_sha256"):
         if manifests[0].get(key) != manifests[1].get(key):
             raise ValueError(f"Incompatible evaluation context: {key}")
     groups = []

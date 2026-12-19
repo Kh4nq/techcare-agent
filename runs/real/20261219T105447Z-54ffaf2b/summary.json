@@ -1,0 +1,14 @@
+{
+  "purpose": "focused_smoke",
+  "mode": "real",
+  "label": "phase4-smoke-memory-ticket",
+  "k": 3,
+  "case_count": 2,
+  "counts": {
+    "passed": 5,
+    "failed": 1
+  },
+  "feature_metrics": null,
+  "notice": "Focused smoke only; no official full-suite metrics",
+  "stopped_reason": null
+}

@@ -1,0 +1,13 @@
+{
+  "purpose": "focused_smoke",
+  "mode": "mock",
+  "label": "phase43-c06-missing-id-mock",
+  "k": 1,
+  "case_count": 1,
+  "counts": {
+    "passed": 1
+  },
+  "feature_metrics": null,
+  "notice": "Focused smoke only; no official full-suite metrics",
+  "stopped_reason": null
+}

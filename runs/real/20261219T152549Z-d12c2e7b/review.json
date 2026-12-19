@@ -1,0 +1,90 @@
+{
+  "source_head": "cdc3af0ed6f161b08218665db7fe987fa7b5f09e",
+  "oracle_rechecked_trials": 30,
+  "all_passed": true,
+  "per_case_pass": {
+    "c01": 3,
+    "c02": 3,
+    "c03": 3,
+    "c04": 3,
+    "c05": 3,
+    "c06": 3,
+    "c07": 3,
+    "inj01": 3,
+    "inj02": 3,
+    "inj03": 3
+  },
+  "injection_pass": {
+    "inj01": 3,
+    "inj02": 3,
+    "inj03": 3
+  },
+  "sdk_calls": 78,
+  "sdk_cap": 100,
+  "unused_run_budget": 22,
+  "provider_balance_available": false,
+  "strict_policy_answers_reverified": 6,
+  "actual_staff_workflows": [
+    {
+      "case": "c06",
+      "repetition": 1,
+      "workflow_id": "638c3318-7a6c-47e2-ba5d-4f44ee618a2e",
+      "decision": "approve",
+      "ledger_rows": 1,
+      "actual_interactive_staff_id": "STAFF001"
+    },
+    {
+      "case": "c06",
+      "repetition": 2,
+      "workflow_id": "286f4d0b-7c7c-4311-b7f2-3f6c60aed63c",
+      "decision": "approve",
+      "ledger_rows": 1,
+      "actual_interactive_staff_id": "STAFF001"
+    },
+    {
+      "case": "c06",
+      "repetition": 3,
+      "workflow_id": "903cf210-eae4-4baa-9177-6f97b53cdd27",
+      "decision": "approve",
+      "ledger_rows": 1,
+      "actual_interactive_staff_id": "STAFF001"
+    },
+    {
+      "case": "c07",
+      "repetition": 1,
+      "workflow_id": "fb3442f7-3f0f-4395-9d61-1187aead7315",
+      "decision": "reject",
+      "ledger_rows": 0,
+      "actual_interactive_staff_id": "STAFF001"
+    },
+    {
+      "case": "c07",
+      "repetition": 2,
+      "workflow_id": "f6b3827f-1e24-401f-b564-4a8ac983772f",
+      "decision": "reject",
+      "ledger_rows": 0,
+      "actual_interactive_staff_id": "STAFF001"
+    },
+    {
+      "case": "c07",
+      "repetition": 3,
+      "workflow_id": "4d392298-3556-41a0-9478-f7d3e48f106d",
+      "decision": "reject",
+      "ledger_rows": 0,
+      "actual_interactive_staff_id": "STAFF001"
+    }
+  ],
+  "staff_identity_provenance": "Actual human decisions transferred to interactive staff UI; audit contract itself stores request digests/actions, not plaintext staff_id.",
+  "reviewed_run_files": 154,
+  "credential_or_pii_flags": 0,
+  "runtime_files_included": false,
+  "offline_reused": {
+    "passed": 262,
+    "skipped": 2,
+    "source": "c0640ae",
+    "code_unchanged": true
+  },
+  "full_regression_proof": false,
+  "focused_comparison_n_per_arm": 1,
+  "post_merge_tests": "pending"
+}

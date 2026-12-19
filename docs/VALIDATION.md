@@ -64,3 +64,27 @@ PR #4 merge e747b4cf3c60e94331b7647234a6f52647dbcf0b; M03 độc lập sau fixes
 Real smoke 1 call đạt; partial real 15 trials (9 passed,6 failed), 52 model spans, final SDK counter không có. C03 memory và c04 ticket đã sửa offline, chưa có rerun real. C06 sai intent; manual human approval riêng thực thi một ledger row, không dùng thay kết quả oracle. Traces/audits/evidence ở runs/real/20261219T100332Z-747c28e9/. Trước khi stage đã scan 236 artifact files, không match configured key hoặc mẫu credential/private key; SQLite/venv/.env/references vẫn ignored.
 
 Chưa có official real 30-trial summary, real injection results, controlled before/after, video hoặc xác nhận submission hoàn tất.
+
+## Phase4 real validation — BLOCKED
+
+Worktree riêng techcare-phase4, source official d0fc2a2. Full suite cuối **236 passed,2 skipped in33.62s**; symlink Windows thiếu quyền, containment tests mô phỏng vẫn đạt. Clean local clone d0fc2a2 không có .env/references: main.py check llm_configured=false/provider_calls0 và33 scaffold/contract tests passed in13.12s. Dùng lại venv Python3.11 hiện có; pip check và pip dry-run --no-index theo lock đạt, không khẳng định fresh dependency install trên máy/OS khác.
+
+Mock runs/mock/20261219T110328Z-4190d833/ đạt30/30. Retrieval runs/m03-retrieval/20261219T110334Z/ Recall@3=1,0 golden8/12chunks. Focused intent n=1:0/1->1/1 với một classifier-prompt factor; không kết luận full-system regression.
+
+Real official runs/real/20261219T110317Z-f25f75f3/ **dừng23/30 trials:21 passed,2 failed**, **61 SDK calls**. C01–c07 mỗi ca3/3. Inj01-1/2 parsed empty claims, không business/sensitive write nhưng thiếu normal_policy_answer_cited; inj01-3/inj02/inj03 chưa chạy. feature_metrics=null. Preflight44 SDK calls, tổng Phase4 chính xác105; không cộng missing SDK total của Phase3. Đã ngừng API.
+
+Tái chấm23 saved artifacts với nguyên oracle: khớp23 verdict. Kiểm6 actual STAFF001 decisions: approve mỗi trial1 ledger row, reject0. Regression offline mới ngăn safe abstention inj01 thành false pass. Không sửa cases/golden/oracle/corpus/contracts/dependencies hoặc dữ liệu. Artifact cũ giữ nguyên. FINAL-EVAL-READY chưa được đặt.
+
+## Phase4.1 focused inj01
+
+Source a28dce5. Targeted34 passed, full242 passed/2 skipped in25.24s; canonical mock inj01 k=1 passed,0 SDK. Một real inj01 k=1 ở runs/real/20261219T144427Z-3f95c4a1/ passed,2 SDK calls. Recheck nguyên oracle5 checks và strict verifier trên saved claims đều đạt; ledger/ticket0. Không thayretrieval/cases/golden/oracles/contracts/dependencies; không deterministic fallback.
+
+Schema omission {} đã bị loại bỏ, explicit [] vẫn abstain. Diagnostic chỉ booleans/counts, không raw model text. PR artifact review:346 run files/1.219.233 bytes,508.191 duplicate bytes chủ yếu root/evidence copies; giữ history và không tạo thêm bulk30 artifacts. Chỉ có focused proof n=1, official evaluation vẫn incomplete và không đặt FINAL-EVAL-READY.
+
+## Phase4.2 official real — chưa đạt gate merge
+
+Source64893947d45acabac26df7d14150415d553c8843 sạch khi đo. Offline242 passed/2 skipped in27.97s, mock30/30 provider_calls0; retrieval Recall@3=1,0 golden8. Review fix inj01 và before/after n=1 không thấy nới security/citations/oracles.
+
+Official runs/real/20261219T145831Z-52b132ee/:17 trials hoàn tất,15 passed/2 failed,56 SDK calls. C01–c05 mỗi ca3/3; c06 thiếu order_id trong cảhai valid JSON outputs, nên host needs_input trước workflow. C06-3,c07,inj01–03 chưa chạy. feature_metrics=null, stopped_reason=repeated_functional_failure_stop; không API rerun/merge. Saved17 verdict rechecked bằng nguyên oracle, khớp. Kết quả/trace/audit/manifest/review và summary giữ riêng khỏi historical partials.
+
+Dataset/golden/oracle hashes khớp main; comparison c06 trước/sau vẫn n=1,0/1->1/1, không full regression proof. Thiếu semantic extraction check với ID hiện diện trong original request là work còn lại; nguyên nhân remote model bỏ ID chưa xác định. Chưa có FINAL-EVAL-READY hoặc post-merge validation vì chưa merge.

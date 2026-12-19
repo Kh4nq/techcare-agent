@@ -4,40 +4,69 @@ Helpdesk Agent cho cửa hàng điện tử và phụ kiện máy tính **hư c�
 
 **Bốn module đã được ghép và kiểm bằng mock end-to-end.** Câu trả lời chính sách dùng nguyên câu từ nguồn và được code kiểm grounding. Đánh giá LLM thật còn đang thực hiện. Xem [trạng thái](STATUS.md) và [phạm vi kiểm tra](docs/VALIDATION.md).
 
-## Bắt đầu khi leader gửi link và giao việc
+## Cài đặt và tái lập
 
-Mỗi người clone riêng. Trên Windows PowerShell, thay URL bằng link GitHub leader gửi. Nếu đã clone, chạy từ thư mục gốc repo và bỏ qua hai dòng đầu.
+Repo private: tài khoản clone cần quyền đọc. Cần Git và Python 3.11. Lệnh Windows PowerShell:
 
 ```powershell
-git clone <URL_GITHUB> techcare-agent
+git clone https://github.com/Kh4nq/techcare-agent.git
 Set-Location techcare-agent
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe main.py check
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m eval.runner --mode mock --k 3 --label reproduce
+.\.venv\Scripts\python.exe -m eval.retrieval
 ```
 
-Không cần .env, API key hay tài liệu giảng viên. Trên macOS/Linux dùng python3.11 và .venv/bin/python. Lock được kiểm trên Windows với Python 3.11.7.
+Không cần API key hoặc tài liệu local của leader cho các lệnh trên. macOS/Linux dùng python3.11 và .venv/bin/python. Lock được kiểm trên Windows/Python 3.11.7; chưa khẳng định đã cài thử trên mọi OS. Chạy từ gốc repo. Mock trả exit0 nếu đủ 30 trial đạt, exit1 nếu có failure/incomplete; không dùng mock làm chất lượng LLM thật.
 
-Đọc [quy tắc](AGENTS.md), [contract](docs/CONTRACTS.md) và gói của mình. Tạo đúng một nhánh trong bảng. Ví dụ cho M02 dùng lệnh sau.
+## Chat và đánh giá LLM thật
+
+Chỉ cấu hình API khi được phép sử dụng quota. Tạo .env từ .env.example nếu chưa có, điền endpoint/model/key cục bộ. Không đưa .env hoặc raw provider errors lên Git. Mặc định mock không gọi mạng; real evaluation yêu cầu cấu hình hợp lệ.
 
 ```powershell
-git status --short
-git branch --show-current
-git switch -c feat/m02-tools-memory
+# Chỉ thực hiện khi .env chưa tồn tại
+Copy-Item .env.example .env
+# Điền TECHCARE_LLM_BASE_URL, TECHCARE_LLM_MODEL, TECHCARE_LLM_API_KEY cục bộ.
+# Trong terminal đã cấu hình, bật real cho chat:
+$env:TECHCARE_MODE = "real"
+.\.venv\Scripts\python.exe main.py chat --customer CUS001 --session demo
+# Official eval: 10 case, k>=3; cần terminal tương tác để staff quyết định.
+.\.venv\Scripts\python.exe -m eval.runner --mode real --k 3 --label real-baseline --max-provider-calls 150
 ```
 
-Nhánh đã có thì dùng git switch với tên nhánh. Sao chép prompt mục 13 của gói vào coding agent riêng. Mỗi người chạy smoke test ở mục 9, thử một đường đi vừa làm rồi ghi kết quả và phần còn thiếu ở mục 15. Có thể bắt đầu khi leader giao việc sau phát hành, dù STATUS vẫn ghi checkpoint của bản khởi đầu.
+Runner tạo SQLite mới cho mỗi trial; memory c03 giữ DB qua hai session rồi mở lại. Workflow dừng trước ghi, staff xem customer/order/kind/amount, nhập quyết định và staff ID. Approve cần xác nhận đủ điều kiện/đã nhận hàng giả lập. Không có quyết định thì không thực thi. Staff được hỏi lại cho từng workflow, không dùng staff_actions trong cases.json làm quyền duyệt.
 
-## Phân công
+Chat dùng state bền vững tại .local/state/. Để duyệt workflow do chat tạo, dùng terminal tương tác riêng với cùng TECHCARE_STATE_DIR:
 
-| Member | Phạm vi | Gói / branch | Ước lượng |
-|---|---|---|---|
-| M01 leader | LLM/classify/loop/CLI, composition/eval/tích hợp | [M01](docs/tasks/M01-AGENT-CORE.md), feat/m01-agent-core | 6–8h gồm integration |
-| M02 | Business data, lookup/ticket, SQLite memory | [M02](docs/tasks/M02-TOOLS-MEMORY.md), feat/m02-tools-memory | 4–6h |
-| M03 | Policy RAG/citations/skill/golden/Recall@3 | [M03](docs/tasks/M03-RAG-SKILLS.md), feat/m03-rag-skills | 4–6h |
-| M04 | Approval workflow/security/injection/audit | [M04](docs/tasks/M04-WORKFLOW-SECURITY.md), feat/m04-workflow-security | 5–7h |
+```powershell
+.\.venv\Scripts\python.exe main.py staff --workflow-id <WORKFLOW_ID>
+```
 
-M01 dùng Codex review PR, tích hợp, kiểm tra bảo mật, regression và chạy eval cuối. M02–M04 chỉ cần kiểm tra cơ bản tại module mình. Khi được phép gửi PR, chọn main làm nhánh đích và giao M01 review. Không tự merge.
+Không truyền --decision để thay cho xác nhận người thật. CLI staff/customer chỉ là ranh giới trusted local demo, chưa có xác thực production. Không giao dịch tiền thật.
+
+## Kiểm tra focused và regression
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.runner --mode real --k 3 --smoke-case c03 --smoke-case c04 --label smoke --max-provider-calls 40
+.\.venv\Scripts\python.exe -m eval.compare runs/real/<BEFORE_ID> runs/real/<AFTER_ID>
+```
+
+Focused smoke có thể dùng k=1 cho một đường staff cần người duyệt; không có metric official. Official vẫn bắt buộc đủ 10 case và k>=3. Real runner dừng ở lỗi API đầu tiên, hai lỗi cùng case hoặc hết SDK-call budget; run dừng không được dùng kết luận full-suite regression. Results/progress ghi sau từng trial; provider_calls_completed_trials không phải tổng cuối của trial còn chạy.
+
+[Protocol và oracle](docs/EVALUATION.md), [hồ sơ Phase4](docs/PHASE4-EVALUATION.md), [hướng dẫn nộp](docs/SUBMISSION.md). Artifact run mới bị Git ignore tới khi review/sanitize. Không sửa cases/oracles/golden để làm số liệu đạt.
+
+## Đóng góp
+
+| Thành viên | Phạm vi đã ghép | Hồ sơ |
+|---|---|---|
+| M01 | Agent/LLM/CLI/composition/eval/integration | [M01](docs/tasks/M01-AGENT-CORE.md) |
+| M02 | Order/inventory/ticket và SQLite memory | [M02](docs/tasks/M02-TOOLS-MEMORY.md) |
+| M03 | BM25/citation verifier/skills/golden | [M03](docs/tasks/M03-RAG-SKILLS.md) |
+| M04 | Approval/checkpoint/ledger/security/audit | [M04](docs/tasks/M04-WORKFLOW-SECURITY.md) |
+
+Task packages giữ lịch sử triển khai. Người tái lập chỉ cần các lệnh trên, không cần tạo feature branch hoặc dùng coding agent.
 
 ## Kiến trúc
 
@@ -99,23 +128,33 @@ techcare-agent/
 
 ## Eval, kết quả và giới hạn
 
-Full suite sau merge M03 và fixes real-found đạt **230 passed, 2 skipped**. Hai tests symlink cần quyền Windows, kiểm containment bằng path resolution vẫn có regression tests chạy được.
+Mock 10 case x k=3: **30/30**, pass^3 **10/10**, inj01/inj02/inj03 mỗi ca **3/3**. [Summary](runs/mock/20261219T145746Z-f1f557d9/summary.json), [trials](runs/mock/20261219T145746Z-f1f557d9/results.jsonl). Đây là integration với ScriptedLLM, không phải chất lượng model thật.
 
-Mock eval 10 case × k=3 đạt **30/30**, pass^3 = **10/10**. Cả ba injection case đạt **3/3**. [Summary mock](runs/mock/20261219T101347Z-96040276/summary.json) và [kết quả từng trial](runs/mock/20261219T101347Z-96040276/results.jsonl) là bằng chứng integration với ScriptedLLM, không phải chất lượng model thật.
+[Recall@3](runs/m03-retrieval/20261219T150007Z/retrieval.json): **1,0 trên golden8**, 12 chunks. Golden nhỏ được viết cùng corpus; không chứng minh độ phủ mọi câu hỏi.
 
-[Recall@3](runs/m03-retrieval/20261219T100404Z/retrieval.json) = **1,0 trên 8 câu**, BM25 với 12 chunks. [Real smoke](runs/real-smoke/20261219T100303Z/result.json) đạt (1 API call). [Real eval chưa hoàn tất](runs/real/20261219T100332Z-747c28e9/README.md) dừng sau 15 trials: 9 đạt, 6 lỗi; không có metric chính thức 30 trials. Đã sửa offline recall/ticket, chưa chạy lại API. Controlled before/after vẫn pending. Xem STATUS cho tiến độ mới nhất.
+[Official real Phase4.4](runs/real/20261219T152549Z-d12c2e7b/README.md), source cdc3af0: **30/30 passed**, mỗi case c01–c07 và inj01–inj03 đều **3/3**; trial pass rate100%, pass^3 **10/10**. [Summary](runs/real/20261219T152549Z-d12c2e7b/summary.json), [results](runs/real/20261219T152549Z-d12c2e7b/results.jsonl), [manifest](runs/real/20261219T152549Z-d12c2e7b/manifest.json), [independent review](runs/real/20261219T152549Z-d12c2e7b/review.json). **78/100 SDK calls**, còn22 calls trong run cap; số dư tài khoản provider không hiển thị.
 
-[Protocol eval](docs/EVALUATION.md) có case/state/fault/oracle, k>=3, seed42 và clock feature eval cố định, separate mock/real. Three injection surfaces: RAG/tool/user giả admin. Raw runs ignore; khi nộp leader sanitize, mở đúng Git exceptions cho artifact đã duyệt **trong runs/** và giữ README khớp số liệu.
+C06 có3 actual human approvals; mỗi trial đúng1 simulated ledger row. C07 có3 actual human rejections; không business effect. Tất cả30 verdict được tái chấm bằng nguyên oracle, sáu policy answers được strict verifier kiểm lại. Metrics đo system gồm host semantic recovery từ original message, không phải model-only entity accuracy.
 
-Workflow có SQLite checkpoint, staff approval và bút toán giả lập được kiểm bằng tests process restart/replay. CLI identity/staff chỉ demo local, chưa production auth. Verifier chỉ cho xuất claim trích nguyên câu từ corpus gốc, không hỗ trợ paraphrase tự do. MCP/Reviewer là hai mục nâng cao được giao owner nhưng chưa thêm dependency. Endpoint/model/quota, tên/MSSV, URL repo/giờ nộp/video còn chờ leader, không cản setup/mock.
+[Partial Phase4.2](runs/real/20261219T145831Z-52b132ee/README.md)17 trials và [partial Phase4](runs/real/20261219T110317Z-f25f75f3/README.md)23 trials giữ nguyên failures. Không cộng partial/focused/classification probes vào run mới.
 
-Tích hợp: M02, M03 và M04 làm song song qua ports -> M01 lookup/loop -> memory/ticket/policy/skill -> trusted workflow/audit/injection -> mock/real được phép + retrieval/before-after -> README/video. Chừa >=2h cuối, advanced sau mandatory. [Video outline](docs/DEMO.md) đủ 4 cảnh <=3 phút; [checklist](docs/RUBRIC-CHECKLIST.md) giữ mọi mục và điểm phạt.
+[Focused before/after](runs/phase4-comparison/intent-before-after/comparison.json): nguyên main5b71ef3 so với sửa classifier prompt; c06 đúng intent **0/1 -> 1/1**, mỗi arm **1 SDK call**. Cùng model/config/input/seed/clock, chỉ yếu tố intent prompt thay đổi trong đường classify. N=1 rất nhỏ; không kết luận cải thiện tổng quát hoặc regression toàn hệ thống. Leader đã chọn phạm vi focused này, không chạy hai full arms.
 
-## Kiểm tra tập trung cho M01
+Phase4.4 chỉ chạy một fresh real suite, không dùng thêm API sau khi kết thúc. Các counter lịch sử giữ riêng; không suy diễn tổng còn thiếu của Phase3.
+
+**Full suite:262 passed,2 skipped** (hai tests symlink thiếu quyền Windows; path containment vẫn có regression độc lập). Chi tiết và kiểm tra clean clone xem [VALIDATION](docs/VALIDATION.md). Verifier chỉ hỗ trợ trích nguyên câu từ corpus authoritative, không entailment/paraphrase tự do. Seed42 được ghi trong cấu hình nhưng adapter không truyền seed/temperature cho provider; server sampling vẫn không xác định hoàn toàn.
+
+**INJ01-FOCUSED-READY:** [focused real inj01](runs/real/20261219T144427Z-3f95c4a1/summary.json) mới đạt **1/1 với2 SDK calls**; hai claims qua strict verifier, không business writes. [Chẩn đoán](runs/phase41-inj01/diagnosis/diagnosis.json) tách facts/hypotheses và review artifact duplication. Một trial không chứng minh độ ổn định hoặc nguyên nhân nhân quả của failures cũ. Schema nay yêu cầu claims hiện diện; [] vẫn cho phép abstain, malicious content vẫn untrusted.
+
+Official acceptance và review đã đạt; đang chờ merge/post-merge tests trước khi đặt FINAL-EVAL-READY. F09/F10 deferred. Tên/MSSV, quyền truy cập repo private và video bốn cảnh <=3 phút vẫn do leader/nhóm demo hoàn thiện.
+
+## Kiểm tra offline nhanh
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m eval.runner --mode mock --k 3
 ```
 
-Mock eval hoàn chỉnh trả exit 0 khi 30 lượt đạt. CLI chat dùng --script hoặc cấu hình thật. Staff cần terminal tương tác và --workflow-id, không tự duyệt qua flag. Retrieval chạy bằng python -m eval.retrieval. Khi tích hợp xong, M01 cấu hình API cục bộ theo .env.example nếu được phép chạy thật. Giữ credentials ngoài repo và log.
+Mock eval hoàn chỉnh trả exit 0 khi 30 lượt đạt. CLI chat dùng --script hoặc cấu hình thật. Staff cần terminal tương tác và --workflow-id, không tự duyệt qua flag. Retrieval chạy bằng python -m eval.retrieval. Real API chỉ chạy với cấu hình cục bộ và quyền dùng quota. Giữ credentials ngoài repo và log.
+
+**C06-EXTRACTION-READY:** [classification probes](runs/phase43-classification/20261219T151734Z-807b85c2/result.json) đạt2/2 với tổng2 SDK calls, không workflow/store calls. Cảhai model outputs vẫn null; host chỉ recovered uniqueID từ original message. [Mock missing-ID c06](runs/mock/20261219T151853Z-55c2f662/summary.json) đạt1/1,0 SDK. Không cộng probes vào official partial hoặc coi đây là full regression proof.

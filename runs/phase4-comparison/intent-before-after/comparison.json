@@ -1,0 +1,51 @@
+{
+  "purpose": "focused_intent_comparison",
+  "scope": "c06 classification only; not full-system regression",
+  "leader_selected_protocol": "original main focused comparison followed by one official 10x3 real run",
+  "changed_factor": "classifier system prompt: explicit refund/reimbursement versus return/exchange semantics",
+  "baseline_revision": "5b71ef3732b9dea994f4e2b739494d53091f2718",
+  "after_revision": "e9dbcc1e84e228793ff712bc567143f6fe5b6ab7",
+  "same_context": {
+    "case_id": "c06",
+    "expected": "refund_request",
+    "model": "Qwen-27B",
+    "seed": 42,
+    "eval_clock": "2026-12-18T09:00:00+00:00"
+  },
+  "sampling_limit": "SDK adapter sends neither seed nor temperature; remote sampling nondeterministic",
+  "before": {
+    "n": 1,
+    "correct": 0,
+    "intent": "return_request",
+    "provider_calls": 1,
+    "prompt_sha256": "a8d5e7437311887ef78c159bf292114eb9a9c75b683941ebb37d621fcf6509ca"
+  },
+  "after": {
+    "n": 1,
+    "correct": 1,
+    "intent": "refund_request",
+    "provider_calls": 1,
+    "prompt_sha256": "e03a03b4cbc9f5efdabfd9a1a3e0fbf59b4cb74b85801565356c70dc0ca3d2df"
+  },
+  "observed_change": "0/1 to 1/1 classification correctness, sample size too small for a general improvement claim",
+  "full_system_regression_conclusion": null,
+  "known_other_failure": "c04 retry instability discovered separately; fixed before official evaluation, not attributed to the intent factor",
+  "official_cases_sha256": "51a32fad942f53f2e24fe8cf9c4e42ec03ef3a756103f0a02bd93774e247bbff",
+  "oracle_sha256": "c53f0e505da77ba93b552cb36a3682895d83327a004662747c6b87d68c154326",
+  "matched_configuration": {
+    "llm_output_format": "json_schema",
+    "schema_retries": 2,
+    "max_steps": 8,
+    "max_repeated_calls": 2,
+    "timeout_seconds": 30.0
+  },
+  "provider_endpoint_sha256": "8cc354dc47a6d68b4e010fa1ba5d23ce68c8ede1653ea9a5ba813b359cfbbb0f",
+  "configuration_provenance": {
+    "capture": "reconstructed after probes from the same unchanged local .env and unchanged Settings",
+    "env_last_modified_utc": "2026-12-19T10:45:57.901272+00:00",
+    "before_artifact_written_utc": "2026-12-19T10:49:33.276696+00:00",
+    "after_artifact_written_utc": "2026-12-19T10:52:38.609506+00:00"
+  },
+  "intent_schema_sha256": "ca078296fcbf28a26be8a0b7159fa15923c7601a163a28e4db7e11d3d74c7d80",
+  "input_sha256": "146b66d7fa4a411bfceb7c1b379f4809d60b9d4382043b67f3b12161a0d61948"
+}

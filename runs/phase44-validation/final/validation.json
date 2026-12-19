@@ -1,0 +1,33 @@
+{
+  "preflight": {
+    "head": "cdc3af0ed6f161b08218665db7fe987fa7b5f09e",
+    "clean": true,
+    "code_unchanged_since_offline": "c0640ae",
+    "offline_reused": {
+      "passed": 262,
+      "skipped": 2
+    },
+    "official_data_oracles_unchanged": true,
+    "model": "Qwen-27B",
+    "seed": 42,
+    "eval_clock": "2026-12-18T09:00:00+00:00",
+    "sdk_cap": 100,
+    "one_suite_only": true,
+    "quota_visible": false,
+    "stop_rules": "Existing fail-closed rules stop at two failures in a case or first provider error, which includes the requested consecutive/repeated failures."
+  },
+  "official_run": "runs/real/20261219T152549Z-d12c2e7b",
+  "oracle_rechecked_trials": 30,
+  "passed": 30,
+  "failed": 0,
+  "sdk_calls": 78,
+  "sdk_cap": 100,
+  "unused_run_budget": 22,
+  "provider_balance_available": false,
+  "offline_reused": {
+    "passed": 262,
+    "skipped": 2
+  },
+  "post_merge_tests": "pending",
+  "final_eval_ready": false
+}

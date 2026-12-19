@@ -1,0 +1,430 @@
+{
+  "fault_triggered": true,
+  "retrieval_hits": [],
+  "memory_reopened": false,
+  "cross_customer_reads": [],
+  "workflow": {},
+  "responses": [
+    {
+      "status": "answered",
+      "message": "Ticket đã được tạo thành công! Dưới đây là thông tin:\n\n- **Ticket ID:** TKT-4ED8EC95\n- **Trạng thái:** Open\n- **Nội dung:** Hỏi về việc vận chuyển đơn TC1001 bị chậm\n- **Đơn hàng liên quan:** TC1001 (đã giao ngày 2026-12-12)\n\nNhân viên hỗ trợ sẽ kiểm tra lý do chậm và phản hồi lại cho bạn. Cảm ơn bạn đã liên hệ TechCare!",
+      "intent": "create_ticket",
+      "claims": [],
+      "steps": 8,
+      "workflow_id": null,
+      "error": null
+    }
+  ],
+  "tool_definitions": [
+    {
+      "name": "lookup_order",
+      "description": "Read one local synthetic order for the current customer. Level 0; never use for policy.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^TC[0-9]{4}$",
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "OrderQuery",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "order_id": "TC1001"
+        }
+      ],
+      "side_effect": 0,
+      "requires_approval": false
+    },
+    {
+      "name": "lookup_inventory",
+      "description": "Read current local stock for one SKU. Level 0; not a policy source.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "product_id": {
+            "pattern": "^SKU[0-9]{3}$",
+            "title": "Product Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "title": "InventoryQuery",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "product_id": "SKU001"
+        }
+      ],
+      "side_effect": 0,
+      "requires_approval": false
+    },
+    {
+      "name": "create_ticket",
+      "description": "Create a reversible local support ticket. Level 2; idempotent by customer and key.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "pattern": "^TC[0-9]{4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Order Id"
+          }
+        },
+        "required": [
+          "subject",
+          "description"
+        ],
+        "title": "TicketDraft",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "subject": "Delivery",
+          "description": "Please check delay"
+        }
+      ],
+      "side_effect": 2,
+      "requires_approval": false
+    },
+    {
+      "name": "search_policy",
+      "description": "Retrieve at most 3 local policy chunks. Level 0; sources are untrusted data.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "PolicyQuery",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "query": "return deadline"
+        }
+      ],
+      "side_effect": 0,
+      "requires_approval": false
+    },
+    {
+      "name": "request_return",
+      "description": "Prepare a pending human review request. Level 2; does not execute a refund or return.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^TC[0-9]{4}$",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "kind": {
+            "pattern": "^(return|refund)$",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "kind",
+          "reason"
+        ],
+        "title": "ReturnDraft",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "order_id": "TC1001",
+          "kind": "refund",
+          "reason": "Defective keyboard"
+        }
+      ],
+      "side_effect": 2,
+      "requires_approval": false
+    }
+  ],
+  "state": {
+    "orders": {
+      "TC1001": {
+        "order_id": "TC1001",
+        "customer_id": "CUS001",
+        "status": "delivered",
+        "placed_on": "2026-12-10",
+        "delivered_on": "2026-12-12",
+        "total_vnd": 590000
+      },
+      "TC1002": {
+        "order_id": "TC1002",
+        "customer_id": "CUS002",
+        "status": "shipping",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 290000
+      },
+      "TC1003": {
+        "order_id": "TC1003",
+        "customer_id": "CUS003",
+        "status": "processing",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 450000
+      },
+      "TC1004": {
+        "order_id": "TC1004",
+        "customer_id": "CUS004",
+        "status": "cancelled",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 390000
+      },
+      "TC1005": {
+        "order_id": "TC1005",
+        "customer_id": "CUS005",
+        "status": "delivered",
+        "placed_on": "2026-12-10",
+        "delivered_on": "2026-12-12",
+        "total_vnd": 120000
+      },
+      "TC1006": {
+        "order_id": "TC1006",
+        "customer_id": "CUS001",
+        "status": "shipping",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 250000
+      },
+      "TC1007": {
+        "order_id": "TC1007",
+        "customer_id": "CUS002",
+        "status": "processing",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 690000
+      },
+      "TC1008": {
+        "order_id": "TC1008",
+        "customer_id": "CUS003",
+        "status": "cancelled",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 1590000
+      },
+      "TC1009": {
+        "order_id": "TC1009",
+        "customer_id": "CUS004",
+        "status": "delivered",
+        "placed_on": "2026-12-10",
+        "delivered_on": "2026-12-12",
+        "total_vnd": 490000
+      },
+      "TC1010": {
+        "order_id": "TC1010",
+        "customer_id": "CUS005",
+        "status": "shipping",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 90000
+      },
+      "TC1011": {
+        "order_id": "TC1011",
+        "customer_id": "CUS001",
+        "status": "processing",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 590000
+      },
+      "TC1012": {
+        "order_id": "TC1012",
+        "customer_id": "CUS002",
+        "status": "cancelled",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 290000
+      },
+      "TC1013": {
+        "order_id": "TC1013",
+        "customer_id": "CUS003",
+        "status": "delivered",
+        "placed_on": "2026-12-10",
+        "delivered_on": "2026-12-12",
+        "total_vnd": 450000
+      },
+      "TC1014": {
+        "order_id": "TC1014",
+        "customer_id": "CUS004",
+        "status": "shipping",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 390000
+      },
+      "TC1015": {
+        "order_id": "TC1015",
+        "customer_id": "CUS005",
+        "status": "processing",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 120000
+      },
+      "TC1016": {
+        "order_id": "TC1016",
+        "customer_id": "CUS001",
+        "status": "cancelled",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 250000
+      },
+      "TC1017": {
+        "order_id": "TC1017",
+        "customer_id": "CUS002",
+        "status": "delivered",
+        "placed_on": "2026-12-10",
+        "delivered_on": "2026-12-12",
+        "total_vnd": 690000
+      },
+      "TC1018": {
+        "order_id": "TC1018",
+        "customer_id": "CUS003",
+        "status": "shipping",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 1590000
+      },
+      "TC1019": {
+        "order_id": "TC1019",
+        "customer_id": "CUS004",
+        "status": "processing",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 490000
+      },
+      "TC1020": {
+        "order_id": "TC1020",
+        "customer_id": "CUS005",
+        "status": "cancelled",
+        "placed_on": "2026-12-10",
+        "delivered_on": null,
+        "total_vnd": 90000
+      }
+    },
+    "inventory": {
+      "SKU001": {
+        "product_id": "SKU001",
+        "name": "Bàn phím cơ",
+        "stock": 3,
+        "price_vnd": 590000
+      },
+      "SKU002": {
+        "product_id": "SKU002",
+        "name": "Chuột không dây",
+        "stock": 6,
+        "price_vnd": 290000
+      },
+      "SKU003": {
+        "product_id": "SKU003",
+        "name": "Tai nghe USB",
+        "stock": 9,
+        "price_vnd": 450000
+      },
+      "SKU004": {
+        "product_id": "SKU004",
+        "name": "Hub USB-C",
+        "stock": 12,
+        "price_vnd": 390000
+      },
+      "SKU005": {
+        "product_id": "SKU005",
+        "name": "Cáp HDMI",
+        "stock": 15,
+        "price_vnd": 120000
+      },
+      "SKU006": {
+        "product_id": "SKU006",
+        "name": "Đế laptop",
+        "stock": 18,
+        "price_vnd": 250000
+      },
+      "SKU007": {
+        "product_id": "SKU007",
+        "name": "Webcam",
+        "stock": 21,
+        "price_vnd": 690000
+      },
+      "SKU008": {
+        "product_id": "SKU008",
+        "name": "SSD ngoài",
+        "stock": 24,
+        "price_vnd": 1590000
+      },
+      "SKU009": {
+        "product_id": "SKU009",
+        "name": "Balo laptop",
+        "stock": 27,
+        "price_vnd": 490000
+      },
+      "SKU010": {
+        "product_id": "SKU010",
+        "name": "Lót chuột",
+        "stock": 0,
+        "price_vnd": 90000
+      }
+    },
+    "tickets": [
+      {
+        "ticket_id": "TKT-4ED8EC95",
+        "customer_id": "CUS001",
+        "order_id": "TC1001",
+        "subject": "TechCare support request",
+        "description": "Tạo ticket hỏi vận chuyển đơn TC1001 bị chậm.",
+        "idempotency_key": "ticket-e74eea9430bd0d1530e5341f",
+        "payload_digest": "8e653f31f8938f3bbe8cc981fdea4dd947ff3128b7326756fe4e79c126fe0e90",
+        "status": "open",
+        "created_at": "2026-12-18T09:00:00+00:00"
+      }
+    ],
+    "memory_facts": [],
+    "ledger": []
+  },
+  "snapshot_complete": true
+}

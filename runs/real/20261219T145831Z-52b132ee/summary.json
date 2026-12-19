@@ -1,0 +1,14 @@
+{
+  "purpose": "official_evaluation",
+  "mode": "real",
+  "label": "phase42-official-final",
+  "k": 3,
+  "case_count": 10,
+  "counts": {
+    "passed": 15,
+    "failed": 2
+  },
+  "feature_metrics": null,
+  "notice": "Incomplete run: pending feature implementations or errors; pass^k not certified",
+  "stopped_reason": "repeated_functional_failure_stop"
+}

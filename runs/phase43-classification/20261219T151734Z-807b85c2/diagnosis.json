@@ -1,0 +1,87 @@
+{
+  "root_cause": "IntentOutput.order_id is optional. Old classifier accepted schema-valid null without semantic validation against an explicit original-message identifier.",
+  "fix": "Recover only a unique original TC#### token, reject unsupported/conflicting model IDs through existing bounded retries, and require clarification for ambiguous order-scoped requests.",
+  "limits": "Exact uppercase ASCII tokens with conservative word/hyphen boundaries; never use retrieval, observations, memory, or model-only IDs; no ownership/approval inferred.",
+  "source_revision": "c0640aeb5c2ed82d8c35fcaeee19a403fd8b23f9",
+  "offline": {
+    "targeted_passed": 39,
+    "full_passed": 262,
+    "skipped": 2,
+    "seconds": 25.53,
+    "new_regression_cases": 20,
+    "loop_fixture_updates": 2
+  },
+  "mock_missing_id": {
+    "run": "runs/mock/20261219T151853Z-55c2f662",
+    "passed": 1,
+    "sdk_calls": 0
+  },
+  "real_classification": {
+    "purpose": "classification_only",
+    "source_revision": "c0640aeb5c2ed82d8c35fcaeee19a403fd8b23f9",
+    "model": "Qwen-27B",
+    "seed": 42,
+    "eval_clock": "2026-12-18T09:00:00+00:00",
+    "input_sha256": "146b66d7fa4a411bfceb7c1b379f4809d60b9d4382043b67f3b12161a0d61948",
+    "sdk_call_cap": 2,
+    "trials": [
+      {
+        "repetition": 1,
+        "intent": "refund_request",
+        "order_id": "TC1001",
+        "passed": true,
+        "sdk_calls": 1
+      },
+      {
+        "repetition": 2,
+        "intent": "refund_request",
+        "order_id": "TC1001",
+        "passed": true,
+        "sdk_calls": 1
+      }
+    ],
+    "official_evaluation": false,
+    "provider_calls": 2,
+    "business_port_calls": 0
+  },
+  "raw_model_order_ids": [
+    null,
+    null
+  ],
+  "recovered_from_original": 2,
+  "no_real_workflow": true,
+  "official_evaluation_rerun": false,
+  "merge_performed": false,
+  "checkpoint": "C06-EXTRACTION-READY",
+  "unchanged": [
+    "common/contracts.py",
+    "eval/cases.json",
+    "eval/verifiers.py",
+    "eval/golden.json",
+    "requirements.lock.txt"
+  ],
+  "remaining": "A newly authorized full official suite is still needed; two classification calls are not a full workflow/regression proof.",
+  "files_changed": [
+    ".gitignore",
+    "README.md",
+    "STATUS.md",
+    "agent/core.py",
+    "docs/PHASE4-EVALUATION.md",
+    "runs/mock/20261219T151853Z-55c2f662/c06-1.audit.jsonl",
+    "runs/mock/20261219T151853Z-55c2f662/c06-1.trace.jsonl",
+    "runs/mock/20261219T151853Z-55c2f662/evidence/c06-1/audit.jsonl",
+    "runs/mock/20261219T151853Z-55c2f662/evidence/c06-1/evidence.json",
+    "runs/mock/20261219T151853Z-55c2f662/evidence/c06-1/trace.jsonl",
+    "runs/mock/20261219T151853Z-55c2f662/manifest.json",
+    "runs/mock/20261219T151853Z-55c2f662/progress.json",
+    "runs/mock/20261219T151853Z-55c2f662/results.jsonl",
+    "runs/mock/20261219T151853Z-55c2f662/summary.json",
+    "runs/phase43-classification/20261219T151734Z-807b85c2/classify-1.trace.jsonl",
+    "runs/phase43-classification/20261219T151734Z-807b85c2/classify-2.trace.jsonl",
+    "runs/phase43-classification/20261219T151734Z-807b85c2/diagnosis.json",
+    "runs/phase43-classification/20261219T151734Z-807b85c2/result.json",
+    "tests/test_entity_extraction.py",
+    "tests/test_m01_core.py"
+  ],
+  "new_files_security_review": "Configured credential and token/private-key patterns: no matches; no runtime/temp files."
+}

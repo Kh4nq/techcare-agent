@@ -1,0 +1,5 @@
+{
+  "encoding": "utf-8",
+  "sha256": "09540886152f0462cca4d259515ab2f1c2ae6583521f3ec123fd188de024948f",
+  "git_diff": "diff --git a/agent/core.py b/agent/core.py\r\nindex 9f80c6e..4b46a1e 100644\r\n--- a/agent/core.py\r\n+++ b/agent/core.py\r\n@@ -55,6 +55,10 @@ _CLASSIFY_SYSTEM_PROMPT = (\r\n     \"customer_memory, return_request, refund_request, unknown), \"\r\n     \"order_id (optional, pattern TC####), phone (optional, 10 digits), \"\r\n     \"product_id (optional, pattern SKU###), confidence (float in [0, 1]).\"\r\n+    \" Choose refund_request when the customer requests money back, including a return \"\r\n+    \"of goods for reimbursement. Choose return_request for an exchange or return \"\r\n+    \"without a request for reimbursement. Classify the requested outcome, not just \"\r\n+    \"the occurrence of the word return. Classification never grants approval.\"\r\n )\r\n \r\n _LOOP_SYSTEM_PROMPT = (\r\n"
+}

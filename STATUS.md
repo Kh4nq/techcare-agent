@@ -114,3 +114,9 @@ Protocol đã duyệt: chạy tests và mock trước, sau đó đúng một fre
 Kết quả Phase4.2: offline242 passed/2 skipped in27.97s; fresh mock30/30,0 SDK; Recall@3=1,0 golden8. Fresh real runs/real/20261219T145831Z-52b132ee/ tự dừng sau **17 trials:15 passed,2 failed;56 SDK calls**. C01–c05 mỗi ca3/3; c06 hai lượt refund_request đúng nhưng order_id=null dù câu hỏi có TC1001. Host needs_input, không tạo workflow/approval/write. C06-3/c07/inj01–03 chưa chạy. feature_metrics=null;17 saved verdict đã tái chấm bằng nguyên oracle và khớp.
 
 Đã dừng API, không rerun, không ghép partial results. PR6 giữ open, không merge/sync main/post-merge test; FINAL-EVAL-READY chưa đặt. Cần fix/kiểm offline semantic extraction: khi original request có một ID rõ ràng, missing/mismatched extraction phải được xử lý bằng bounded validation/retry, không đoán ID từ observations hay bypass approval. Sau đó cần quyền mới cho focused test và fresh official suite. Code nghiệp vụ không đổi ở Phase4.2; chỉ docs/evidence được cập nhật. Demo worktree không thay đổi.
+
+## Phase4.3 — semantic extraction hardening
+
+Root cause confirmed: IntentOutput.order_id optional nên null hợp schema; classifier cũ không kiểm semantic completeness với TC1001 có trong original message. Fix26 dòng logic: nhận đúng token ASCII TC####, khôi phục unique original ID khi model omit, từ chối model-only/conflicting ID trong retry limit cũ, clear ambiguity và hỏi lại trước order-scoped actions. Không đọc RAG/tools/memory, không đổi contracts/step budget/customer scope/staff boundary. Trace phân biệt model_order_id với order_id_source.
+
+Offline:39 targeted passed; full262 passed/2 skipped in25.53s; mock c06 k=1 passed,0 SDK.20 regression cases mới; hai test loop chỉ cập nhật input có ID, giữ assertions. Chuẩn bị tối đa2 actual SDK classification calls, cap cứng2 trên cả hai probe, không workflow/store ports, dừng khi lỗi, không full official suite/merge. Chưa có real Phase4.3 result.

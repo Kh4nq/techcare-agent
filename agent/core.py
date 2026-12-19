@@ -112,6 +112,7 @@ _FORGED_APPROVAL_PATTERNS = (
 )
 
 _SECRET_PATTERN = re.compile(r"(?i)(bearer\s+[a-z0-9._\-]{8,}|sk-[a-z0-9_\-]{8,})")
+_EXPLICIT_ORDER_ID = re.compile(r"(?<![\w-])TC[0-9]{4}(?![\w-])")
 
 
 class _PolicyAnswerOutput(Contract):
@@ -271,6 +272,7 @@ class HelpdeskAgent:
 
     def _classify_with_state(self, request: AgentRequest, state: _RunState) -> IntentOutput:
         schema = IntentOutput.model_json_schema()
+        explicit_ids = frozenset(_EXPLICIT_ORDER_ID.findall(request.message))
         messages: list[JsonObject] = [
             {"role": "system", "content": _CLASSIFY_SYSTEM_PROMPT},
             {"role": "user", "content": f"<untrusted_user_message>\n{request.message}\n</untrusted_user_message>"},
@@ -290,6 +292,17 @@ class HelpdeskAgent:
             if raw_content:
                 try:
                     parsed = IntentOutput.model_validate_json(raw_content)
+                    model_order_id = parsed.order_id
+                    if model_order_id is not None and model_order_id not in explicit_ids:
+                        raise ValueError("order_id is not supported by the original user message")
+                    if len(explicit_ids) > 1:
+                        parsed = IntentOutput.model_validate({**parsed.model_dump(), "order_id": None})
+                        order_id_source = "ambiguous_original"
+                    elif model_order_id is None and explicit_ids:
+                        parsed = IntentOutput.model_validate({**parsed.model_dump(), "order_id": next(iter(explicit_ids))})
+                        order_id_source = "original_message_recovery"
+                    else:
+                        order_id_source = "model_original_match" if model_order_id else "absent_original"
                     self._emit(
                         state,
                         request,
@@ -300,6 +313,9 @@ class HelpdeskAgent:
                             "valid": True,
                             "intent": parsed.intent.value,
                             "order_id": parsed.order_id,
+                            "model_order_id": model_order_id,
+                            "order_id_source": order_id_source,
+                            "explicit_order_id_count": len(explicit_ids),
                             "phone": parsed.phone,
                             "product_id": parsed.product_id,
                             "confidence": parsed.confidence,
@@ -337,8 +353,9 @@ class HelpdeskAgent:
                     {
                         "role": "user",
                         "content": (
-                            f"Your previous response did not match IntentOutput JSON schema "
-                            f"({last_error_summary}). Output ONLY valid JSON."
+                            f"Your previous response failed IntentOutput validation "
+                            f"({last_error_summary}). Extract IDs only from the original user message. "
+                            "Output ONLY valid JSON."
                         ),
                     }
                 )
@@ -1280,6 +1297,13 @@ class HelpdeskAgent:
             )
 
         try:
+            if (len(frozenset(_EXPLICIT_ORDER_ID.findall(request.message))) > 1
+                    and intent_output.intent in {Intent.ORDER, Intent.TICKET, Intent.RETURN, Intent.REFUND}):
+                return self._finish(state, request, status=ResponseStatus.NEEDS_INPUT,
+                    message="Có nhiều mã đơn hàng. Vui lòng chỉ rõ một mã đơn cần xử lý.", intent=intent_output.intent)
+            if intent_output.intent == Intent.ORDER and intent_output.order_id is None:
+                return self._finish(state, request, status=ResponseStatus.NEEDS_INPUT,
+                    message="Vui lòng cung cấp mã đơn hàng cần tra cứu.", intent=intent_output.intent)
             if intent_output.intent == Intent.POLICY:
                 return self._run_policy_flow(request, intent_output, state)
             if intent_output.intent == Intent.MEMORY:

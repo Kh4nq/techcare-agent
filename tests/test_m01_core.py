@@ -307,7 +307,7 @@ def test_agent_loop_detects_repeated_call_with_canonical_json():
         ]
     )
     agent = _make_agent(llm, tools=CountingGateway(), settings=_make_settings(max_repeated_calls=2, max_steps=10))
-    resp = agent.run(AgentRequest(message="Tạo ticket", context=_make_session()))
+    resp = agent.run(AgentRequest(message="Tạo ticket TC1001", context=_make_session()))
     assert resp.status == ResponseStatus.ERROR
     assert resp.error == ErrorCode.REPEATED_CALL
     assert calls == 2
@@ -629,7 +629,7 @@ def test_no_lookup_cannot_report_success():
         LLMReply(content='{"intent":"order_lookup","confidence":1}'),
         LLMReply(content="Order delivered"),
     ])
-    resp = _make_agent(llm).run(AgentRequest(message="Order?", context=_make_session()))
+    resp = _make_agent(llm).run(AgentRequest(message="Order TC1001?", context=_make_session()))
     assert resp.error == ErrorCode.INVALID_OUTPUT
 
 

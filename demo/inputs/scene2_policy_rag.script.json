@@ -1,0 +1,8 @@
+[
+  {
+    "content": "{\"intent\":\"policy_question\",\"confidence\":0.98}"
+  },
+  {
+    "content": "{\"claims\":[{\"text\":\"Sản phẩm thanh lý ghi FINAL-SALE không được đổi trả do đổi ý.\",\"citations\":[{\"chunk_id\":\"return_policy#1\",\"quote\":\"Sản phẩm thanh lý ghi FINAL-SALE không được đổi trả do đổi ý.\"}]},{\"text\":\"Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.\",\"citations\":[{\"chunk_id\":\"return_policy#0\",\"quote\":\"Khách được yêu cầu đổi hoặc trả trong 7 ngày kể từ ngày nhận hàng.\"}]}]}"
+  }
+]

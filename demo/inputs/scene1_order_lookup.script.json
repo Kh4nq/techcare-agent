@@ -1,0 +1,19 @@
+[
+  {
+    "content": "{\"intent\":\"order_lookup\",\"order_id\":\"TC1001\",\"phone\":\"0000000001\",\"confidence\":0.98}"
+  },
+  {
+    "tool_calls": [
+      {
+        "call_id": "demo-c01-1",
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "TC1001"
+        }
+      }
+    ]
+  },
+  {
+    "content": "Đơn hàng TC1001 của bạn hiện ở trạng thái đã giao (delivered), ngày giao 2026-12-12, tổng giá trị 590000 VND (dữ liệu hư cấu)."
+  }
+]

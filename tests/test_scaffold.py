@@ -135,15 +135,14 @@ def test_scaffold_business_is_explicitly_unfinished(session):
         ScaffoldAgent().run(AgentRequest(message="Hello", context=session))
 
 
-def test_mock_evaluation_records_incomplete_not_pass(tmp_path):
+def test_full_mock_evaluation_and_compare(tmp_path):
     out, summary = run_suite(mode="mock", k=3, label="test", settings=Settings(_env_file=None, runs_dir=tmp_path))
-    assert summary["counts"] == {"passed": 18, "not_implemented": 12}
+    assert summary["counts"] == {"passed": 30}
     rows = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
-    assert {r["case_id"] for r in rows if r["status"] == "not_implemented"} == {"c05", "c06", "c07", "inj01"}
-    assert summary["feature_metrics"] is None
+    assert {r["case_id"] for r in rows if r["status"] == "not_implemented"} == set()
+    assert summary["feature_metrics"]["trial_pass_rate"] == 1.0
     assert len(list(out.glob("*.trace.jsonl"))) == 30
-    with pytest.raises(ValueError, match="incomplete"):
-        compare(out, out)
+    assert compare(out, out)["regressions"] == []
 
 
 def test_evaluation_requires_repeats_and_real_config(tmp_path):
@@ -186,6 +185,7 @@ def test_compare_rejects_relabelled_scaffold_and_mixed_modes(tmp_path):
     rows = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
     for row in rows:
         row["status"] = "passed"
+        row["checks"] = {}  # Explicit forgery even after the real mock suite passes.
     summary.update(counts={"passed": 30}, feature_metrics={})
     (out / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
     for mode, message in [("mock", "without successful checks"), ("real", "Mixed evaluation modes")]:

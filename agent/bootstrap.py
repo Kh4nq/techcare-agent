@@ -93,7 +93,7 @@ def compose_runtime(
         memory if memory is not None else SQLiteMemoryStore(memory_db, audit=resolved_audit)
     )
     resolved_retriever: Retriever = retriever if retriever is not None else LocalRetriever()
-    resolved_verifier: CitationVerifier = verifier if verifier is not None else ProgrammaticCitationVerifier()
+    resolved_verifier: CitationVerifier = verifier if verifier is not None else ProgrammaticCitationVerifier(data_dir / "policies")
     resolved_workflow: WorkflowService = (
         workflow
         if workflow is not None
@@ -125,6 +125,8 @@ def compose_runtime(
         resolved_business.initialize()
     if memory is None:
         resolved_memory.initialize()
+    if retriever is None:
+        resolved_retriever.ingest(data_dir / "policies")
 
     agent = HelpdeskAgent(
         settings,

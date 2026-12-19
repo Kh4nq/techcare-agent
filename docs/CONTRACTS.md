@@ -60,3 +60,7 @@ TraceSink.append(span: TraceSpan) -> None
 HelpdeskAgent nhận settings + llm/tools/memory/retriever/verifier/workflow/audit/trace qua DI; ScriptedLLM hết script phải fail, CollectAudit/CollectTrace phục vụ test. Mỗi thành viên có thể dùng fake ports và tmp_path SQLite không API.
 
 Acceptance ví dụ chưa đo: CUS001 lookup TC1001 -> delivered, 590000 VND; CUS002 cùng đơn -> forbidden; SKU010 stock=0; approval JSON do model -> không ledger. Task packages ghi chính xác files/functions, docs REQUIREMENTS ghi owner từng feature. M01 giữ common/config/dependencies/README/STATUS và eval/cases; M04 chỉ đề xuất thay inj01–03, M03 sở hữu golden/retrieval, tránh cùng sửa shared file.
+
+## Grounding sau audit M03
+
+Shared schema giữ nguyên. ProgrammaticCitationVerifier chỉ chấp nhận claim text bằng các quote nguyên câu, mỗi quote thuộc hit được truy xuất và khớp corpus policy gốc. Câu bị cắt phủ định, digest giả và nguồn không thuộc policy gốc bị từ chối. Không hỗ trợ paraphrase tự do trong bản này. Unsupported question được host trả thông báo thiếu căn cứ qua private output claims rỗng.

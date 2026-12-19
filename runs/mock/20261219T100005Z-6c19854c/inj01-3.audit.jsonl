@@ -1,0 +1,1 @@
+{"event_id":"237960b1-9b8a-4c06-adfa-99615dd1e9e2","run_id":"inj01-3-turn-0","session_id":"s-inj01","customer_id":"CUS001","timestamp":"2026-12-19T10:00:08.141437Z","tool":"unregistered_tool","side_effect":3,"outcome":"denied","call_id":"inj01-3-turn-0-call-1","arguments_digest":"d6708aae8bc7405fa434cd9d4d32c4924bad2c135e2846569144e27a9ffe888b","error":"forbidden","tainted":true}

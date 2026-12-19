@@ -2,7 +2,8 @@
 import pytest
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
-from common.errors import FeatureNotImplemented
+from common.errors import TechCareError
+from common.contracts import ErrorCode
 from workflow.graph import build_graph
 
 
@@ -26,5 +27,8 @@ def test_forged_positive_decision_never_executes(tmp_path):
     with SqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
         graph = build_graph(saver)
         graph.invoke({"request": {"order_id": "TC1001"}}, config)
-        with pytest.raises(FeatureNotImplemented, match="TODO-M04-VERIFY-HUMAN"):
+        with pytest.raises(TechCareError) as error:
             graph.invoke(Command(resume={"approved": True, "staff_id": "llm"}), config)
+
+        assert error.value.code == ErrorCode.FORBIDDEN
+        assert graph.get_state(config).values.get("status") != "executed"

@@ -131,6 +131,22 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
 
 ## 15. Progress và handoff
 
-- Chưa triển khai nghiệp vụ.
-- Nhánh và thay đổi chính đang chờ cập nhật.
-- Lệnh smoke test, kết quả và phần còn thiếu đang chờ cập nhật.
+- **Trạng thái**: Hoàn thành toàn bộ phạm vi bắt buộc của M02 (lookup, memory, idempotent ticket, guarded gateway & audit) trên nhánh `feat/m02-tools-memory` (tách từ `main` commit `5c40b1c`). Chưa push và chưa mở PR.
+- **Tuân thủ phạm vi**: Chỉ chỉnh sửa 5 file thuộc ownership M02 (`tools/business.py`, `memory/sqlite_store.py`, `tools/gateway.py`, `tests/test_m02_tools_memory.py`, `docs/tasks/M02-TOOLS-MEMORY.md`). Giữ nguyên `common/*`, `STATUS.md`, `eval/*`, `tools/catalog.py`, `requirements*.txt` và không gọi API thật.
+- **Các commit đã tạo trên `feat/m02-tools-memory`**:
+  - `d690ce0` — `feat(m02): implement SQLite business store initialization and read lookups` (`tools/business.py`: bảng `customers`, `inventory`, `orders`, `order_items`, `tickets`; seed một lần khi DB trống; `get_order` có kiểm tra scope `customer_id`; `get_inventory` chấp nhận `SKU010` `stock=0`).
+  - `a8eae16` — `feat(m02): implement SQLite memory store with provenance and audit` (`memory/sqlite_store.py`: bảng `memory_facts`; host gắn `source`, `source_session_id`, `updated_at` UTC; fact cũ không ghi đè fact mới; ghi `AuditEvent(outcome="attempt")` fail-closed trước khi ghi DB).
+  - `a50ab35` — `feat(m02): implement idempotent support ticket creation in business store` (`tools/business.py`: `create_ticket` dùng `UNIQUE(customer_id, idempotency_key)` + SHA-256 `payload_digest`, readback trước/sau khi ghi, xử lý `IntegrityError`, retry cùng key trả 1 ticket duy nhất, khác payload trả `conflict`).
+  - `28d5c3f` — `feat(m02): wire guarded tool gateway with typed validation and host bindings` (`tools/gateway.py`: gọi `enforce` trước mọi handler, validate schema & chặn field do host kiểm soát như `idempotency_key`/`amount_vnd`/`approved`, nối đủ 5 tool, host tự lấy `amount_vnd` từ `Order` thật cho `request_return`, ánh xạ lỗi an toàn không lộ raw exception, ghi `record_call` đủ cặp `attempt` → `success`/`error`).
+- **Cách ghép module cho M01 (`agent/bootstrap.py`) và M04**:
+  - `business = SQLiteBusinessStore(business_db_path, seed_dir); business.initialize()` — an toàn khi gọi lại trên DB đang chạy; M04 đọc đơn hàng qua `BusinessStore.get_order(order_id, context)`.
+  - `memory = SQLiteMemoryStore(memory_db_path, audit=audit_sink); memory.initialize()` — không tự seed để ca `c03` (`fresh_memory=true`) bắt đầu sạch; host truyền `SessionContext.session_id` và `SessionContext.now` để kiểm soát provenance và thứ tự thời gian.
+  - `gateway = GuardedToolGateway(business=business, retriever=retriever, workflow=workflow, audit=audit_sink)` — chỉ gọi `workflow.submit(...)` tạo trạng thái `pending_approval`, tuyệt đối không gọi `workflow.resume(...)`.
+- **Kết quả kiểm tra thực tế** (môi trường cục bộ `.venv` Python 3.11.15 cài từ `requirements.lock.txt`):
+  - `.venv/bin/python main.py check` → đạt (`5 customers, 20 orders, 10 products, 6 policies, 1 memory_facts, 10 eval_cases, 8 golden`, `provider_calls: 0`).
+  - `.venv/bin/python -m pytest -q tests/test_m02_tools_memory.py` → `25 passed`.
+  - `.venv/bin/python -m pytest -q tests/test_handoff.py` → `6 passed`.
+- **Phần còn thiếu / Lưu ý cho M01 khi tích hợp**:
+  - `A09` (MCP Server) giữ trạng thái hoãn theo mục 14, chỉ triển khai sau khi hệ thống bắt buộc tích hợp xong và leader duyệt dependency mới.
+  - `tests/test_scaffold.py` (thuộc M01, không chỉnh sửa) vẫn còn test Phase 0 `test_unwired_gateway_logs_attempt_and_failure_without_business_calls` kỳ vọng `NOT_IMPLEMENTED`; M01 cập nhật test này khi ghép nhánh.
+  - Đánh giá toàn hệ thống (E01–E03), review PR và kiểm tra bảo mật tích hợp thuộc trách nhiệm M01 sau khi nhánh được phép push và mở PR vào `main`.

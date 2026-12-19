@@ -147,6 +147,7 @@ class SQLiteBusinessStore:
         """Create required tables and seed fixture data only when the database is empty."""
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
             for statement in _SCHEMA_STATEMENTS:
                 connection.execute(statement)
 

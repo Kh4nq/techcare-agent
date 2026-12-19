@@ -48,9 +48,6 @@ def _ticket_idempotency_key(context: SessionContext, parsed: _TicketInput) -> st
             "customer_id": context.customer.customer_id,
             "session_id": context.session_id,
             "run_id": context.run_id,
-            "subject": parsed.subject,
-            "description": parsed.description,
-            "order_id": parsed.order_id,
         }
     )
     return f"ticket-{digest[:24]}"
@@ -217,7 +214,7 @@ class GuardedToolGateway:
                 ),
             )
         except TechCareError as exc:
-            result = ToolResult[JsonObject](ok=False, error=exc.code, hint=exc.hint)
+            result = ToolResult[JsonObject](ok=False, error=exc.code, hint=f"Tool request rejected ({exc.code.value}).")
         except FeatureNotImplemented as exc:
             result = ToolResult[JsonObject](
                 ok=False,

@@ -256,7 +256,8 @@ class SQLiteMemoryStore:
                 error=ErrorCode.FORBIDDEN,
                 hint="Cannot recall memory facts for a different customer.",
             )
-        if keys is not None and any(not isinstance(key, str) or not key.strip() for key in keys):
+        if keys is not None and (not isinstance(keys, list)
+                                 or any(not isinstance(key, str) or not key.strip() for key in keys)):
             return ToolResult[list[MemoryFact]](
                 ok=False,
                 error=ErrorCode.INVALID_INPUT,

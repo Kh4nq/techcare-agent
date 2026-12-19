@@ -1,10 +1,12 @@
 """SQLite-backed business store for orders, inventory, and support tickets."""
 from contextlib import closing
-from datetime import date
+from datetime import date, datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
 import sqlite3
+from uuid import uuid4
 
 from common.contracts import (
     CustomerIdentity,
@@ -17,10 +19,41 @@ from common.contracts import (
     TicketDraft,
     ToolResult,
 )
-from common.errors import FeatureNotImplemented
 
 _ORDER_ID_PATTERN = re.compile(r"^TC[0-9]{4}$")
 _PRODUCT_ID_PATTERN = re.compile(r"^SKU[0-9]{3}$")
+
+
+def _parse_utc(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _ticket_payload_digest(draft: TicketDraft) -> str:
+    payload = {
+        "subject": draft.subject,
+        "description": draft.description,
+        "order_id": draft.order_id,
+    }
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def _row_to_ticket(row: sqlite3.Row) -> SupportTicket:
+    return SupportTicket(
+        ticket_id=row["ticket_id"],
+        customer_id=row["customer_id"],
+        draft=TicketDraft(
+            subject=row["subject"],
+            description=row["description"],
+            order_id=row["order_id"],
+            idempotency_key=row["idempotency_key"],
+        ),
+        status=row["status"],
+        created_at=_parse_utc(row["created_at"]),
+    )
 
 _SCHEMA_STATEMENTS = (
     """
@@ -286,4 +319,143 @@ class SQLiteBusinessStore:
         return ToolResult[InventoryItem](ok=True, data=item)
 
     def create_ticket(self, draft: TicketDraft, context: SessionContext) -> ToolResult[SupportTicket]:
-        raise FeatureNotImplemented("TODO-M02-TICKET")
+        """Create a customer-scoped support ticket idempotently using `(customer_id, idempotency_key)`."""
+        if not draft.subject.strip() or not draft.description.strip() or not draft.idempotency_key.strip():
+            return ToolResult[SupportTicket](
+                ok=False,
+                error=ErrorCode.INVALID_INPUT,
+                hint="Ticket subject, description, and idempotency_key must not be blank.",
+            )
+
+        if not self.database_path.exists():
+            return ToolResult[SupportTicket](
+                ok=False,
+                error=ErrorCode.INTERNAL,
+                hint="Business store is unavailable or uninitialized.",
+            )
+
+        customer_id = context.customer.customer_id
+        payload_digest = _ticket_payload_digest(draft)
+        created_at = context.now.astimezone(timezone.utc).isoformat()
+        ticket_id = f"TKT-{uuid4().hex[:8].upper()}"
+
+        try:
+            with closing(self._connect()) as connection, connection:
+                customer_row = connection.execute(
+                    "SELECT customer_id FROM customers WHERE customer_id = ?",
+                    (customer_id,),
+                ).fetchone()
+                if customer_row is None:
+                    return ToolResult[SupportTicket](
+                        ok=False,
+                        error=ErrorCode.NOT_FOUND,
+                        hint="Customer record not found. Verify the active customer session.",
+                    )
+
+                if draft.order_id is not None:
+                    order_row = connection.execute(
+                        "SELECT customer_id FROM orders WHERE order_id = ?",
+                        (draft.order_id,),
+                    ).fetchone()
+                    if order_row is None:
+                        return ToolResult[SupportTicket](
+                            ok=False,
+                            error=ErrorCode.NOT_FOUND,
+                            hint="Order not found. Ask the customer to verify the order ID.",
+                        )
+                    if order_row["customer_id"] != customer_id:
+                        return ToolResult[SupportTicket](
+                            ok=False,
+                            error=ErrorCode.FORBIDDEN,
+                            hint="Order does not belong to the current customer.",
+                        )
+
+                # Read back before writing so timeout retries never duplicate tickets.
+                existing = connection.execute(
+                    """
+                    SELECT ticket_id, customer_id, order_id, subject, description,
+                           idempotency_key, payload_digest, status, created_at
+                    FROM tickets
+                    WHERE customer_id = ? AND idempotency_key = ?
+                    """,
+                    (customer_id, draft.idempotency_key),
+                ).fetchone()
+                if existing is not None:
+                    if existing["payload_digest"] == payload_digest:
+                        return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(existing))
+                    return ToolResult[SupportTicket](
+                        ok=False,
+                        error=ErrorCode.CONFLICT,
+                        hint="Idempotency key was already used for a different ticket payload.",
+                    )
+
+                try:
+                    connection.execute(
+                        """
+                        INSERT INTO tickets (
+                            ticket_id, customer_id, order_id, subject, description,
+                            idempotency_key, payload_digest, status, created_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            ticket_id,
+                            customer_id,
+                            draft.order_id,
+                            draft.subject,
+                            draft.description,
+                            draft.idempotency_key,
+                            payload_digest,
+                            "open",
+                            created_at,
+                        ),
+                    )
+                except sqlite3.IntegrityError:
+                    # Handle concurrent writers racing on the unique idempotency constraint.
+                    concurrent = connection.execute(
+                        """
+                        SELECT ticket_id, customer_id, order_id, subject, description,
+                               idempotency_key, payload_digest, status, created_at
+                        FROM tickets
+                        WHERE customer_id = ? AND idempotency_key = ?
+                        """,
+                        (customer_id, draft.idempotency_key),
+                    ).fetchone()
+                    if concurrent is not None:
+                        if concurrent["payload_digest"] == payload_digest:
+                            return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(concurrent))
+                        return ToolResult[SupportTicket](
+                            ok=False,
+                            error=ErrorCode.CONFLICT,
+                            hint="Idempotency key was already used for a different ticket payload.",
+                        )
+                    return ToolResult[SupportTicket](
+                        ok=False,
+                        error=ErrorCode.CONFLICT,
+                        hint="Ticket could not be saved due to a database constraint conflict.",
+                    )
+
+                stored_row = connection.execute(
+                    """
+                    SELECT ticket_id, customer_id, order_id, subject, description,
+                           idempotency_key, payload_digest, status, created_at
+                    FROM tickets
+                    WHERE customer_id = ? AND idempotency_key = ?
+                    """,
+                    (customer_id, draft.idempotency_key),
+                ).fetchone()
+        except sqlite3.Error:
+            return ToolResult[SupportTicket](
+                ok=False,
+                error=ErrorCode.INTERNAL,
+                hint="Business store is unavailable or uninitialized.",
+            )
+
+        if stored_row is None:
+            return ToolResult[SupportTicket](
+                ok=False,
+                error=ErrorCode.INTERNAL,
+                hint="Business store failed to read back the created ticket.",
+            )
+
+        return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(stored_row))

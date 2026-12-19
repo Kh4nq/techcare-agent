@@ -17,6 +17,7 @@ from common.contracts import (
     PermissionContext,
     SessionContext,
     SideEffect,
+    TicketDraft,
     ToolCall,
 )
 from common.ports import BusinessStore, Retriever, WorkflowService
@@ -340,3 +341,157 @@ def test_memory_key_filtering_and_uninitialized_db(tmp_path: Path):
         _make_fact("CUS001", "k1", "v1"), _make_session("CUS001", session_id="s1")
     )
     assert not missing_write.ok and missing_write.error == ErrorCode.INTERNAL
+
+
+def _ticket_count(database_path: Path) -> int:
+    with closing(sqlite3.connect(database_path)) as connection:
+        return connection.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+
+
+def test_create_ticket_persists_with_and_without_order_id(tmp_path: Path):
+    store = _init_store(tmp_path)
+    t1 = datetime(2026, 12, 18, 9, 0, 0, tzinfo=timezone.utc)
+    ctx = _make_session("CUS001", session_id="s-c04", now=t1)
+
+    with_order = store.create_ticket(
+        TicketDraft(
+            subject="Delayed shipping",
+            description="Please check delivery status for TC1001.",
+            order_id="TC1001",
+            idempotency_key="key-order-1",
+        ),
+        ctx,
+    )
+    assert with_order.ok and with_order.data is not None
+    assert with_order.data.customer_id == "CUS001"
+    assert with_order.data.draft.order_id == "TC1001"
+    assert with_order.data.status == "open"
+    assert with_order.data.created_at == t1
+
+    without_order = store.create_ticket(
+        TicketDraft(
+            subject="General question",
+            description="Need help choosing a USB-C hub.",
+            order_id=None,
+            idempotency_key="key-general-1",
+        ),
+        ctx,
+    )
+    assert without_order.ok and without_order.data is not None
+    assert without_order.data.draft.order_id is None
+    assert _ticket_count(store.database_path) == 2
+
+    # Reopening the store and retrying returns the persisted ticket.
+    reopened = SQLiteBusinessStore(store.database_path, ROOT / "data")
+    replayed = reopened.create_ticket(
+        TicketDraft(
+            subject="Delayed shipping",
+            description="Please check delivery status for TC1001.",
+            order_id="TC1001",
+            idempotency_key="key-order-1",
+        ),
+        ctx,
+    )
+    assert replayed.ok and replayed.data is not None
+    assert replayed.data.ticket_id == with_order.data.ticket_id
+    assert _ticket_count(store.database_path) == 2
+
+
+def test_create_ticket_idempotency_and_payload_conflict(tmp_path: Path):
+    store = _init_store(tmp_path)
+    ctx = _make_session("CUS001", session_id="s-c04")
+    draft = TicketDraft(
+        subject="Shipping delay",
+        description="TC1001 has not arrived yet.",
+        order_id="TC1001",
+        idempotency_key="idem-c04",
+    )
+
+    first = store.create_ticket(draft, ctx)
+    retry = store.create_ticket(draft, ctx)
+    assert first.ok and first.data is not None
+    assert retry.ok and retry.data is not None
+    assert retry.data.ticket_id == first.data.ticket_id
+    assert _ticket_count(store.database_path) == 1
+
+    # Same key with different payload must return conflict and preserve original row.
+    conflict = store.create_ticket(
+        TicketDraft(
+            subject="Different subject",
+            description="TC1001 has not arrived yet.",
+            order_id="TC1001",
+            idempotency_key="idem-c04",
+        ),
+        ctx,
+    )
+    assert not conflict.ok
+    assert conflict.data is None
+    assert conflict.error == ErrorCode.CONFLICT
+    assert set(conflict.model_dump(mode="json", exclude_none=True).keys()) == {"ok", "error", "hint"}
+    assert _ticket_count(store.database_path) == 1
+
+    # Another customer may safely use the same idempotency key string.
+    other_customer = store.create_ticket(
+        TicketDraft(
+            subject="Different customer ticket",
+            description="Question about TC1002.",
+            order_id="TC1002",
+            idempotency_key="idem-c04",
+        ),
+        _make_session("CUS002", session_id="s-c04-b"),
+    )
+    assert other_customer.ok and other_customer.data is not None
+    assert other_customer.data.ticket_id != first.data.ticket_id
+    assert _ticket_count(store.database_path) == 2
+
+
+def test_create_ticket_validates_ownership_existence_blank_fields_and_db(tmp_path: Path):
+    store = _init_store(tmp_path)
+
+    forbidden = store.create_ticket(
+        TicketDraft(
+            subject="Wrong owner",
+            description="Trying to attach another customer's order.",
+            order_id="TC1001",
+            idempotency_key="k-forbidden",
+        ),
+        _make_session("CUS002"),
+    )
+    assert not forbidden.ok and forbidden.error == ErrorCode.FORBIDDEN
+    assert forbidden.hint
+
+    not_found = store.create_ticket(
+        TicketDraft(
+            subject="Missing order",
+            description="Unknown order reference.",
+            order_id="TC9999",
+            idempotency_key="k-missing",
+        ),
+        _make_session("CUS001"),
+    )
+    assert not not_found.ok and not_found.error == ErrorCode.NOT_FOUND
+    assert not_found.hint
+
+    blank = store.create_ticket(
+        TicketDraft(
+            subject="   ",
+            description="Valid body",
+            order_id=None,
+            idempotency_key="k-blank",
+        ),
+        _make_session("CUS001"),
+    )
+    assert not blank.ok and blank.error == ErrorCode.INVALID_INPUT
+    assert _ticket_count(store.database_path) == 0
+
+    uninitialized = SQLiteBusinessStore(tmp_path / "missing.sqlite", ROOT / "data")
+    err = uninitialized.create_ticket(
+        TicketDraft(
+            subject="Test",
+            description="Uninitialized DB test.",
+            order_id=None,
+            idempotency_key="k-uninit",
+        ),
+        _make_session("CUS001"),
+    )
+    assert not err.ok and err.error == ErrorCode.INTERNAL

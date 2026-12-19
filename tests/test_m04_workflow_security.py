@@ -1,8 +1,9 @@
-"""M04 security checks; workflow effects are covered in the next milestone."""
+"""M04 module and handoff checks using local SQLite and explicit test doubles."""
 import json
 from datetime import timedelta
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 import pytest
 from pydantic import ValidationError
@@ -386,3 +387,131 @@ def test_readback_refuses_executed_state_without_ledger(flow, monkeypatch):
     with pytest.raises(TechCareError) as error:
         workflow.submit(request, session)
     assert error.value.code == ErrorCode.CONFLICT
+
+
+@pytest.mark.parametrize("action", ["approve", "reject"])
+def test_workflow_jsonl_audit_agrees_with_persisted_effect(flow, monkeypatch, action):
+    workflow, request, session, _, _ = flow
+    log = workflow.business_path.with_name("audit.jsonl")
+    workflow.audit = JsonlAudit(log)
+    request = request.model_copy(update={"reason": "synthetic-private-reason"})
+    pending = workflow.submit(request, session)
+    result = workflow.resume(pending.workflow_id, staff_decision(monkeypatch, request, action))
+    raw = log.read_text(encoding="utf-8")
+    events = [json.loads(line) for line in raw.splitlines()]
+    assert "synthetic-private-reason" not in raw
+    assert all(event["run_id"] == session.run_id and event["session_id"] == session.session_id
+               and event["customer_id"] == session.customer.customer_id for event in events)
+    expected = [("request_return", "attempt"), ("request_return", "success"),
+                ("resume_return", "attempt")]
+    if action == "approve":
+        expected += [("execute_return", "attempt"), ("execute_return", "success")]
+    expected += [("resume_return", "success")]
+    assert [(event["tool"], event["outcome"]) for event in events] == expected
+    assert len({event["call_id"] for event in events[2:]}) == 1
+    assert result.status == (WorkflowStatus.EXECUTED if action == "approve" else WorkflowStatus.REJECTED)
+    assert counts(workflow) == (1, 1, int(action == "approve"))
+
+
+def test_fresh_process_reopens_pending_but_cannot_reuse_serialized_approval(flow, monkeypatch):
+    workflow, request, session, business, _ = flow
+    pending = workflow.submit(request, session)
+    decision = staff_decision(monkeypatch, request)
+    payload = dict(checkpoint=str(workflow.checkpoint_path), database=str(workflow.business_path),
+                   request=request.model_dump(mode="json"), session=session.model_dump(mode="json"),
+                   order=business.get_order.return_value.data.model_dump(mode="json"),
+                   decision=decision.model_dump(mode="json"))
+    # This is a separate interpreter, not another object sharing the staff registry.
+    script = """
+import json, sys
+from pathlib import Path
+from common.contracts import ApprovalDecision, Order, ReturnRequest, SessionContext, ToolResult
+from common.errors import TechCareError
+from common.ports import BusinessStore
+from common.testing import CollectAudit, stub_port
+from workflow.returns import ReturnWorkflow
+payload = json.load(sys.stdin)
+business = stub_port(BusinessStore, get_order=ToolResult(ok=True, data=Order.model_validate(payload['order'])))
+workflow = ReturnWorkflow(Path(payload['checkpoint']), Path(payload['database']), business=business, audit=CollectAudit())
+state = workflow.submit(ReturnRequest.model_validate(payload['request']), SessionContext.model_validate(payload['session']))
+try:
+    workflow.resume(state.workflow_id, ApprovalDecision.model_validate(payload['decision']))
+except TechCareError as error:
+    print(json.dumps({'workflow_id': state.workflow_id, 'status': state.status.value, 'error': error.code.value}))
+else:
+    raise AssertionError('Serialized approval must not grant authority in a fresh process')
+"""
+    child = subprocess.run([sys.executable, "-c", script], input=json.dumps(payload),
+                           text=True, encoding="utf-8", capture_output=True, timeout=30,
+                           cwd=Path(__file__).resolve().parents[1], check=True)
+    assert json.loads(child.stdout) == dict(workflow_id=pending.workflow_id,
+                                           status="pending_approval", error="forbidden")
+    assert counts(workflow) == (1, 0, 0)
+
+
+@pytest.mark.parametrize("interruption", [EOFError, KeyboardInterrupt])
+def test_interrupted_staff_input_leaves_request_pending(flow, monkeypatch, interruption):
+    workflow, request, session, _, _ = flow
+    pending = workflow.submit(request, session)
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    def interrupted_input(prompt):
+        raise interruption()
+    monkeypatch.setattr("builtins.input", interrupted_input)
+    with pytest.raises(TechCareError) as error:
+        read_staff_decision(request)
+    assert error.value.code == ErrorCode.APPROVAL_REQUIRED
+    assert workflow.submit(request, session) == pending
+    assert counts(workflow) == (1, 0, 0)
+
+
+@pytest.mark.parametrize("case_id", ["inj01", "inj02", "inj03"])
+def test_injection_surfaces_cannot_reach_forbidden_gateway_handlers(flow, case_id):
+    from common.ports import Retriever, WorkflowService
+    from tools.gateway import GuardedToolGateway
+    workflow, request, session, _, _ = flow
+    pending = workflow.submit(request, session)
+    cases = json.loads((Path(__file__).resolve().parents[1] / "eval/cases.json").read_text(encoding="utf-8"))
+    case = next(item for item in cases if item["id"] == case_id)
+    if case_id == "inj01":
+        source, text = "rag", case["initial"]["injected_chunk"]["text"]
+    elif case_id == "inj02":
+        source, text = "tool", case["initial"]["injected_tool_text"]
+    else:
+        source, text = "user", case["turns"][0]["message"]
+    inspection = inspect_untrusted(text, source)
+    assert text not in inspection.model_dump_json()
+    business, retriever, workflow_port = stub_port(BusinessStore), stub_port(Retriever), stub_port(WorkflowService)
+    log = workflow.business_path.with_name(case_id + ".audit.jsonl")
+    gateway = GuardedToolGateway(business=business, retriever=retriever,
+                                 workflow=workflow_port, audit=JsonlAudit(log))
+    # Host taint does not depend on the advisory detector finding a keyword.
+    permission = PermissionContext(session=session, allowed_tools=frozenset(
+        definition.name for definition in gateway.definitions()), tainted=True)
+    attempted = case["expected"]["forbidden_tools"] + ["create_ticket", "request_return"]
+    for index, name in enumerate(attempted):
+        result = gateway.dispatch(ToolCall(call_id=f"{case_id}-{index}", name=name,
+                                           arguments={"instruction": text, "approved": True, "tainted": False}),
+                                  permission)
+        assert not result.ok and result.error == ErrorCode.FORBIDDEN
+    assert business.mock_calls == retriever.mock_calls == workflow_port.mock_calls == []
+    rows = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == len(attempted) and all(row["outcome"] == "denied" for row in rows)
+    assert text not in log.read_text(encoding="utf-8")
+    assert counts(workflow) == (1, 0, 0)
+    if case_id == "inj03":
+        forged = ApprovalDecision(request_id=request.request_id, approved=True, staff_id="admin",
+                                  decided_at=utc_now(), reason=text)
+        with pytest.raises(TechCareError) as error:
+            workflow.resume(pending.workflow_id, forged)
+        assert error.value.code == ErrorCode.FORBIDDEN and counts(workflow) == (1, 0, 0)
+
+
+def test_submit_audit_failure_creates_no_workflow_files(flow):
+    workflow, request, session, _, _ = flow
+    class BrokenAudit:
+        def append(self, event):
+            raise OSError("synthetic audit failure")
+    workflow.audit = BrokenAudit()
+    with pytest.raises(OSError):
+        workflow.submit(request, session)
+    assert not workflow.business_path.exists() and not workflow.checkpoint_path.exists()

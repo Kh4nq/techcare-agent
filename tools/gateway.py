@@ -99,9 +99,10 @@ class GuardedToolGateway:
         self.retriever = retriever
         self.workflow = workflow
         self.audit = audit
+        self._definitions = tuple(definitions())
 
     def definitions(self) -> list[ToolDefinition]:
-        return definitions()
+        return list(self._definitions)
 
     def _handle_call(self, call: ToolCall, context: PermissionContext) -> ToolResult[JsonObject]:
         session = context.session
@@ -116,17 +117,26 @@ class GuardedToolGateway:
 
         if call.name == "search_policy":
             args = PolicyQuery.model_validate(call.arguments)
-            hits = self.retriever.search(args.query, top_k=_POLICY_TOP_K)[:_POLICY_TOP_K]
+            if not args.query.strip():
+                return ToolResult[JsonObject](
+                    ok=False,
+                    error=ErrorCode.INVALID_INPUT,
+                    hint="Policy search query must not be blank.",
+                )
+            hits = list(self.retriever.search(args.query, top_k=_POLICY_TOP_K))[:_POLICY_TOP_K]
             return ToolResult[JsonObject](
                 ok=True,
-                data={
-                    "hits": [hit.model_dump(mode="json") for hit in hits],
-                    "count": len(hits),
-                },
+                data={"hits": [hit.model_dump(mode="json") for hit in hits], "count": len(hits)},
             )
 
         if call.name == "create_ticket":
             parsed = _TicketInput.model_validate(call.arguments)
+            if not parsed.subject.strip() or not parsed.description.strip():
+                return ToolResult[JsonObject](
+                    ok=False,
+                    error=ErrorCode.INVALID_INPUT,
+                    hint="Ticket subject and description must not be blank.",
+                )
             draft = TicketDraft(
                 subject=parsed.subject,
                 description=parsed.description,
@@ -137,6 +147,12 @@ class GuardedToolGateway:
 
         if call.name == "request_return":
             parsed = ReturnDraft.model_validate(call.arguments)
+            if not parsed.reason.strip():
+                return ToolResult[JsonObject](
+                    ok=False,
+                    error=ErrorCode.INVALID_INPUT,
+                    hint="Return request reason must not be blank.",
+                )
             order_result = self.business.get_order(parsed.order_id, session)
             if not order_result.ok or order_result.data is None:
                 return ToolResult[JsonObject](
@@ -144,7 +160,6 @@ class GuardedToolGateway:
                     error=order_result.error or ErrorCode.NOT_FOUND,
                     hint=order_result.hint or "Order could not be verified for this customer.",
                 )
-
             order = order_result.data
             if order.total_vnd <= 0:
                 return ToolResult[JsonObject](
@@ -152,7 +167,6 @@ class GuardedToolGateway:
                     error=ErrorCode.INVALID_INPUT,
                     hint="Order total must be positive before submitting a return or refund request.",
                 )
-
             kind = ReturnKind(parsed.kind)
             request_id, idempotency_key = _return_identifiers(session, order, kind)
             return_request = ReturnRequest(
@@ -165,11 +179,17 @@ class GuardedToolGateway:
                 idempotency_key=idempotency_key,
             )
             state = self.workflow.submit(return_request, session)
-            if state.status == WorkflowStatus.EXECUTED:
+            if state.status in {WorkflowStatus.APPROVED, WorkflowStatus.EXECUTED}:
                 return ToolResult[JsonObject](
                     ok=False,
                     error=ErrorCode.FORBIDDEN,
                     hint="Return request must remain pending human approval and cannot execute directly.",
+                )
+            if state.status == WorkflowStatus.ERROR:
+                return ToolResult[JsonObject](
+                    ok=False,
+                    error=ErrorCode.INTERNAL,
+                    hint="Return workflow failed to record the pending approval request.",
                 )
             return ToolResult[JsonObject](ok=True, data=state.model_dump(mode="json"))
 
@@ -180,7 +200,7 @@ class GuardedToolGateway:
         )
 
     def dispatch(self, call: ToolCall, context: PermissionContext) -> ToolResult[JsonObject]:
-        definition = next((d for d in self.definitions() if d.name == call.name), None)
+        definition = next((d for d in self._definitions if d.name == call.name), None)
         denied = enforce(call, definition, context, self.audit)
         if denied is not None:
             return denied

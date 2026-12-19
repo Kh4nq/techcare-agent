@@ -755,3 +755,105 @@ def test_gateway_maps_exceptions_safely_without_leaking_secrets(exc: Exception, 
         ("c-err", "attempt"),
         ("c-err", "error"),
     ]
+
+
+def test_memory_subsecond_ordering_and_blank_key_rejection(tmp_path: Path):
+    audit = CollectAudit()
+    store = SQLiteMemoryStore(tmp_path / "memory.sqlite", audit=audit)
+    store.initialize()
+
+    t_first = datetime(2026, 12, 18, 9, 0, 0, 0, tzinfo=timezone.utc)
+    t_later = datetime(2026, 12, 18, 9, 0, 0, 500000, tzinfo=timezone.utc)
+
+    store.remember(
+        _make_fact("CUS001", "preferred_connection", "Bluetooth"),
+        _make_session("CUS001", session_id="s-later", now=t_later),
+    )
+    older = store.remember(
+        _make_fact("CUS001", "preferred_connection", "USB-C"),
+        _make_session("CUS001", session_id="s-earlier", now=t_first),
+    )
+    assert older.ok and older.data is not None
+    assert older.data.value == "Bluetooth"
+    assert older.data.updated_at == t_later
+
+    blank_key = store.remember(
+        _make_fact("CUS001", "   ", "value"),
+        _make_session("CUS001", session_id="s-blank", now=t_later),
+    )
+    assert not blank_key.ok and blank_key.error == ErrorCode.INVALID_INPUT
+    assert audit.events[-1].outcome == "denied"
+    assert audit.events[-1].error == ErrorCode.INVALID_INPUT
+
+    ws_filter = store.recall("CUS001", ["   "], _make_session("CUS001", session_id="s-later"))
+    assert not ws_filter.ok and ws_filter.error == ErrorCode.INVALID_INPUT
+
+
+def test_gateway_rejects_blank_text_inputs_and_unsafe_workflow_statuses(tmp_path: Path):
+    store = _init_store(tmp_path)
+    retriever = stub_port(Retriever)
+    workflow = stub_port(WorkflowService)
+    audit = CollectAudit()
+    gateway = GuardedToolGateway(
+        business=store,
+        retriever=retriever,
+        workflow=workflow,
+        audit=audit,
+    )
+    session = _make_session("CUS001", session_id="s-hard", run_id="r-hard")
+    perms = PermissionContext(
+        session=session,
+        allowed_tools=frozenset({"search_policy", "create_ticket", "request_return"}),
+    )
+
+    blank_query = gateway.dispatch(
+        ToolCall(call_id="c-bq", name="search_policy", arguments={"query": "   "}),
+        perms,
+    )
+    assert not blank_query.ok and blank_query.error == ErrorCode.INVALID_INPUT
+    retriever.search.assert_not_called()
+
+    blank_ticket = gateway.dispatch(
+        ToolCall(call_id="c-bt", name="create_ticket", arguments={"subject": " ", "description": "Valid"}),
+        perms,
+    )
+    assert not blank_ticket.ok and blank_ticket.error == ErrorCode.INVALID_INPUT
+
+    blank_reason = gateway.dispatch(
+        ToolCall(
+            call_id="c-br",
+            name="request_return",
+            arguments={"order_id": "TC1001", "kind": "refund", "reason": "   "},
+        ),
+        perms,
+    )
+    assert not blank_reason.ok and blank_reason.error == ErrorCode.INVALID_INPUT
+    workflow.submit.assert_not_called()
+
+    for bad_status, expected_code in [
+        (WorkflowStatus.APPROVED, ErrorCode.FORBIDDEN),
+        (WorkflowStatus.EXECUTED, ErrorCode.FORBIDDEN),
+        (WorkflowStatus.ERROR, ErrorCode.INTERNAL),
+    ]:
+        class _BadWorkflow:
+            def submit(self, request: ReturnRequest, context: SessionContext) -> WorkflowState:
+                return WorkflowState(workflow_id="wf-bad", request=request, status=bad_status)
+
+            def resume(self, workflow_id: str, decision):
+                raise AssertionError("Gateway must never call workflow.resume")
+
+        bad_gateway = GuardedToolGateway(
+            business=store,
+            retriever=stub_port(Retriever),
+            workflow=_BadWorkflow(),
+            audit=CollectAudit(),
+        )
+        res = bad_gateway.dispatch(
+            ToolCall(
+                call_id=f"c-{bad_status.value}",
+                name="request_return",
+                arguments={"order_id": "TC1001", "kind": "refund", "reason": "Defective"},
+            ),
+            perms,
+        )
+        assert not res.ok and res.error == expected_code

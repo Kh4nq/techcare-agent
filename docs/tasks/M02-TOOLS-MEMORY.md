@@ -138,13 +138,14 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
   - `a8eae16` — `feat(m02): implement SQLite memory store with provenance and audit` (`memory/sqlite_store.py`: bảng `memory_facts`; host gắn `source`, `source_session_id`, `updated_at` UTC; fact cũ không ghi đè fact mới; ghi `AuditEvent(outcome="attempt")` fail-closed trước khi ghi DB).
   - `a50ab35` — `feat(m02): implement idempotent support ticket creation in business store` (`tools/business.py`: `create_ticket` dùng `UNIQUE(customer_id, idempotency_key)` + SHA-256 `payload_digest`, readback trước/sau khi ghi, xử lý `IntegrityError`, retry cùng key trả 1 ticket duy nhất, khác payload trả `conflict`).
   - `28d5c3f` — `feat(m02): wire guarded tool gateway with typed validation and host bindings` (`tools/gateway.py`: gọi `enforce` trước mọi handler, validate schema & chặn field do host kiểm soát như `idempotency_key`/`amount_vnd`/`approved`, nối đủ 5 tool, host tự lấy `amount_vnd` từ `Order` thật cho `request_return`, ánh xạ lỗi an toàn không lộ raw exception, ghi `record_call` đủ cặp `attempt` → `success`/`error`).
+  - Commit hardening tiếp theo (`refactor(m02): harden SQLite stores and gateway edge cases`): thêm `timeout`/`PRAGMA busy_timeout = 5000` cho SQLite, gộp SELECT/digest ticket trùng lặp, upsert memory nguyên tử với timestamp UTC microsecond cố định, chặn `fact.key`/text rỗng và chặn cả `APPROVED`/`EXECUTED`/`ERROR` bất thường từ `workflow.submit`.
 - **Cách ghép module cho M01 (`agent/bootstrap.py`) và M04**:
   - `business = SQLiteBusinessStore(business_db_path, seed_dir); business.initialize()` — an toàn khi gọi lại trên DB đang chạy; M04 đọc đơn hàng qua `BusinessStore.get_order(order_id, context)`.
   - `memory = SQLiteMemoryStore(memory_db_path, audit=audit_sink); memory.initialize()` — không tự seed để ca `c03` (`fresh_memory=true`) bắt đầu sạch; host truyền `SessionContext.session_id` và `SessionContext.now` để kiểm soát provenance và thứ tự thời gian.
   - `gateway = GuardedToolGateway(business=business, retriever=retriever, workflow=workflow, audit=audit_sink)` — chỉ gọi `workflow.submit(...)` tạo trạng thái `pending_approval`, tuyệt đối không gọi `workflow.resume(...)`.
 - **Kết quả kiểm tra thực tế** (môi trường cục bộ `.venv` Python 3.11.15 cài từ `requirements.lock.txt`):
   - `.venv/bin/python main.py check` → đạt (`5 customers, 20 orders, 10 products, 6 policies, 1 memory_facts, 10 eval_cases, 8 golden`, `provider_calls: 0`).
-  - `.venv/bin/python -m pytest -q tests/test_m02_tools_memory.py` → `25 passed`.
+  - `.venv/bin/python -m pytest -q tests/test_m02_tools_memory.py` → `27 passed`.
   - `.venv/bin/python -m pytest -q tests/test_handoff.py` → `6 passed`.
 - **Phần còn thiếu / Lưu ý cho M01 khi tích hợp**:
   - `A09` (MCP Server) giữ trạng thái hoãn theo mục 14, chỉ triển khai sau khi hệ thống bắt buộc tích hợp xong và leader duyệt dependency mới.

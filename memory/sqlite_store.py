@@ -21,6 +21,9 @@ from common.contracts import (
 from common.ports import AuditSink
 
 _CUSTOMER_ID_PATTERN = re.compile(r"^CUS[0-9]{3}$")
+_SQLITE_TIMEOUT_SECONDS = 5.0
+_UNAVAILABLE_HINT = "Memory store is unavailable or uninitialized."
+_UTC_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 _SCHEMA_STATEMENT = """
 CREATE TABLE IF NOT EXISTS memory_facts (
@@ -34,12 +37,28 @@ CREATE TABLE IF NOT EXISTS memory_facts (
 )
 """
 
+_UPSERT_STATEMENT = """
+INSERT INTO memory_facts (
+    customer_id, fact_key, fact_value, source, source_session_id, updated_at
+)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(customer_id, fact_key) DO UPDATE SET
+    fact_value = excluded.fact_value,
+    source = excluded.source,
+    source_session_id = excluded.source_session_id,
+    updated_at = excluded.updated_at
+WHERE excluded.updated_at >= memory_facts.updated_at
+"""
+
+
+def _format_utc(value: datetime) -> str:
+    # Fixed-width UTC ISO-8601 ensures exact SQLite lexicographical timestamp ordering.
+    return value.astimezone(timezone.utc).strftime(_UTC_FORMAT)
+
 
 def _parse_utc(value: str) -> datetime:
     parsed = datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
 
 
 def _row_to_fact(row: sqlite3.Row) -> MemoryFact:
@@ -67,8 +86,9 @@ class SQLiteMemoryStore:
         self.database_path = Path(database_path)
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path)
+        connection = sqlite3.connect(self.database_path, timeout=_SQLITE_TIMEOUT_SECONDS)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
     def _record_audit(
@@ -96,6 +116,25 @@ class SQLiteMemoryStore:
             )
         )
 
+    def _fail_remember(
+        self,
+        *,
+        context: SessionContext,
+        outcome: Literal["denied", "error"],
+        call_id: str,
+        arguments_digest: str,
+        error: ErrorCode,
+        hint: str,
+    ) -> ToolResult[MemoryFact]:
+        self._record_audit(
+            context=context,
+            outcome=outcome,
+            call_id=call_id,
+            arguments_digest=arguments_digest,
+            error=error,
+        )
+        return ToolResult[MemoryFact](ok=False, error=error, hint=hint)
+
     def initialize(self) -> None:
         """Create the memory table if missing without resetting existing facts."""
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -103,33 +142,33 @@ class SQLiteMemoryStore:
             connection.execute(_SCHEMA_STATEMENT)
 
     def remember(self, fact: MemoryFact, context: SessionContext) -> ToolResult[MemoryFact]:
-        """Upsert a customer fact with host-bound provenance and fail-closed audit."""
+        """Upsert a customer fact atomically with host-bound provenance and fail-closed audit."""
         call_id = f"mem-{uuid4().hex}"
         digest = _digest_fact(fact)
 
+        if not fact.key.strip():
+            return self._fail_remember(
+                context=context,
+                outcome="denied",
+                call_id=call_id,
+                arguments_digest=digest,
+                error=ErrorCode.INVALID_INPUT,
+                hint="Memory fact key must not be blank.",
+            )
+
         if fact.customer_id != context.customer.customer_id:
-            self._record_audit(
+            return self._fail_remember(
                 context=context,
                 outcome="denied",
                 call_id=call_id,
                 arguments_digest=digest,
                 error=ErrorCode.FORBIDDEN,
-            )
-            return ToolResult[MemoryFact](
-                ok=False,
-                error=ErrorCode.FORBIDDEN,
                 hint="Cannot store memory facts for a different customer.",
             )
 
         # Provenance and timestamp are always bound by the host, never model input.
-        host_fact = MemoryFact(
-            customer_id=context.customer.customer_id,
-            key=fact.key,
-            value=fact.value,
-            source=f"host_session:{context.session_id}",
-            source_session_id=context.session_id,
-            updated_at=context.now.astimezone(timezone.utc),
-        )
+        host_timestamp = _format_utc(context.now)
+        host_source = f"host_session:{context.session_id}"
 
         # Audit attempt must succeed before any database write begins.
         self._record_audit(
@@ -140,93 +179,56 @@ class SQLiteMemoryStore:
         )
 
         if not self.database_path.exists():
-            self._record_audit(
+            return self._fail_remember(
                 context=context,
                 outcome="error",
                 call_id=call_id,
                 arguments_digest=digest,
                 error=ErrorCode.INTERNAL,
-            )
-            return ToolResult[MemoryFact](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Memory store is unavailable or uninitialized.",
+                hint=_UNAVAILABLE_HINT,
             )
 
         try:
             with closing(self._connect()) as connection, connection:
-                existing = connection.execute(
-                    """
-                    SELECT customer_id, fact_key, fact_value, source, source_session_id, updated_at
-                    FROM memory_facts
-                    WHERE customer_id = ? AND fact_key = ?
-                    """,
-                    (host_fact.customer_id, host_fact.key),
-                ).fetchone()
-
-                should_write = existing is None or host_fact.updated_at >= _parse_utc(
-                    existing["updated_at"]
+                connection.execute(
+                    _UPSERT_STATEMENT,
+                    (
+                        context.customer.customer_id,
+                        fact.key,
+                        fact.value,
+                        host_source,
+                        context.session_id,
+                        host_timestamp,
+                    ),
                 )
-                if should_write:
-                    connection.execute(
-                        """
-                        INSERT INTO memory_facts (
-                            customer_id, fact_key, fact_value, source, source_session_id, updated_at
-                        )
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(customer_id, fact_key) DO UPDATE SET
-                            fact_value = excluded.fact_value,
-                            source = excluded.source,
-                            source_session_id = excluded.source_session_id,
-                            updated_at = excluded.updated_at
-                        """,
-                        (
-                            host_fact.customer_id,
-                            host_fact.key,
-                            host_fact.value,
-                            host_fact.source,
-                            host_fact.source_session_id,
-                            host_fact.updated_at.isoformat(),
-                        ),
-                    )
-
                 stored_row = connection.execute(
                     """
                     SELECT customer_id, fact_key, fact_value, source, source_session_id, updated_at
                     FROM memory_facts
                     WHERE customer_id = ? AND fact_key = ?
                     """,
-                    (host_fact.customer_id, host_fact.key),
+                    (context.customer.customer_id, fact.key),
                 ).fetchone()
-        except sqlite3.Error:
-            self._record_audit(
+            if stored_row is None:
+                return self._fail_remember(
+                    context=context,
+                    outcome="error",
+                    call_id=call_id,
+                    arguments_digest=digest,
+                    error=ErrorCode.INTERNAL,
+                    hint="Memory store failed to read back the written fact.",
+                )
+            stored_fact = _row_to_fact(stored_row)
+        except (sqlite3.Error, ValueError):
+            return self._fail_remember(
                 context=context,
                 outcome="error",
                 call_id=call_id,
                 arguments_digest=digest,
                 error=ErrorCode.INTERNAL,
-            )
-            return ToolResult[MemoryFact](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Memory store is unavailable or uninitialized.",
+                hint=_UNAVAILABLE_HINT,
             )
 
-        if stored_row is None:
-            self._record_audit(
-                context=context,
-                outcome="error",
-                call_id=call_id,
-                arguments_digest=digest,
-                error=ErrorCode.INTERNAL,
-            )
-            return ToolResult[MemoryFact](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Memory store failed to read back the written fact.",
-            )
-
-        stored_fact = _row_to_fact(stored_row)
         self._record_audit(
             context=context,
             outcome="success",
@@ -248,28 +250,20 @@ class SQLiteMemoryStore:
                 error=ErrorCode.INVALID_INPUT,
                 hint="Customer ID must match CUS followed by 3 digits, for example CUS001.",
             )
-
         if customer_id != context.customer.customer_id:
             return ToolResult[list[MemoryFact]](
                 ok=False,
                 error=ErrorCode.FORBIDDEN,
                 hint="Cannot recall memory facts for a different customer.",
             )
-
-        if keys is not None and any(not isinstance(key, str) or not key for key in keys):
+        if keys is not None and any(not isinstance(key, str) or not key.strip() for key in keys):
             return ToolResult[list[MemoryFact]](
                 ok=False,
                 error=ErrorCode.INVALID_INPUT,
                 hint="Memory keys filter must contain only non-empty strings.",
             )
-
         if not self.database_path.exists():
-            return ToolResult[list[MemoryFact]](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Memory store is unavailable or uninitialized.",
-            )
-
+            return ToolResult[list[MemoryFact]](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
         if keys is not None and len(keys) == 0:
             return ToolResult[list[MemoryFact]](ok=True, data=[])
 
@@ -296,11 +290,8 @@ class SQLiteMemoryStore:
                         """,
                         (customer_id, *keys),
                     ).fetchall()
-        except sqlite3.Error:
-            return ToolResult[list[MemoryFact]](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Memory store is unavailable or uninitialized.",
-            )
+            facts = [_row_to_fact(row) for row in rows]
+        except (sqlite3.Error, ValueError):
+            return ToolResult[list[MemoryFact]](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
-        return ToolResult[list[MemoryFact]](ok=True, data=[_row_to_fact(row) for row in rows])
+        return ToolResult[list[MemoryFact]](ok=True, data=facts)

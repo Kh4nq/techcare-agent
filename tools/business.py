@@ -22,38 +22,16 @@ from common.contracts import (
 
 _ORDER_ID_PATTERN = re.compile(r"^TC[0-9]{4}$")
 _PRODUCT_ID_PATTERN = re.compile(r"^SKU[0-9]{3}$")
+_SQLITE_TIMEOUT_SECONDS = 5.0
+_UNAVAILABLE_HINT = "Business store is unavailable or uninitialized."
+_IDEMPOTENCY_CONFLICT_HINT = "Idempotency key was already used for a different ticket payload."
 
-
-def _parse_utc(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
-
-
-def _ticket_payload_digest(draft: TicketDraft) -> str:
-    payload = {
-        "subject": draft.subject,
-        "description": draft.description,
-        "order_id": draft.order_id,
-    }
-    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
-
-
-def _row_to_ticket(row: sqlite3.Row) -> SupportTicket:
-    return SupportTicket(
-        ticket_id=row["ticket_id"],
-        customer_id=row["customer_id"],
-        draft=TicketDraft(
-            subject=row["subject"],
-            description=row["description"],
-            order_id=row["order_id"],
-            idempotency_key=row["idempotency_key"],
-        ),
-        status=row["status"],
-        created_at=_parse_utc(row["created_at"]),
-    )
+_TICKET_SELECT = """
+SELECT ticket_id, customer_id, order_id, subject, description,
+       idempotency_key, payload_digest, status, created_at
+FROM tickets
+WHERE customer_id = ? AND idempotency_key = ?
+"""
 
 _SCHEMA_STATEMENTS = (
     """
@@ -107,6 +85,46 @@ _SCHEMA_STATEMENTS = (
 )
 
 
+def _parse_utc(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+
+
+def _ticket_payload_digest(draft: TicketDraft) -> str:
+    payload = {"subject": draft.subject, "description": draft.description, "order_id": draft.order_id}
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def _row_to_ticket(row: sqlite3.Row) -> SupportTicket:
+    return SupportTicket(
+        ticket_id=row["ticket_id"],
+        customer_id=row["customer_id"],
+        draft=TicketDraft(
+            subject=row["subject"],
+            description=row["description"],
+            order_id=row["order_id"],
+            idempotency_key=row["idempotency_key"],
+        ),
+        status=row["status"],
+        created_at=_parse_utc(row["created_at"]),
+    )
+
+
+def _fetch_ticket(
+    connection: sqlite3.Connection,
+    customer_id: str,
+    idempotency_key: str,
+) -> sqlite3.Row | None:
+    return connection.execute(_TICKET_SELECT, (customer_id, idempotency_key)).fetchone()
+
+
+def _resolve_existing_ticket(row: sqlite3.Row, payload_digest: str) -> ToolResult[SupportTicket]:
+    if row["payload_digest"] == payload_digest:
+        return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(row))
+    return ToolResult[SupportTicket](ok=False, error=ErrorCode.CONFLICT, hint=_IDEMPOTENCY_CONFLICT_HINT)
+
+
 class SQLiteBusinessStore:
     """Local SQLite persistence for TechCare orders, inventory, and tickets."""
 
@@ -115,9 +133,10 @@ class SQLiteBusinessStore:
         self.seed_dir = Path(seed_dir)
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path)
+        connection = sqlite3.connect(self.database_path, timeout=_SQLITE_TIMEOUT_SECONDS)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
     def _load_seed(self, filename: str, schema: type) -> list:
@@ -153,14 +172,8 @@ class SQLiteBusinessStore:
                 [(customer.customer_id, customer.phone) for customer in customers],
             )
             connection.executemany(
-                """
-                INSERT INTO inventory (product_id, name, stock, price_vnd)
-                VALUES (?, ?, ?, ?)
-                """,
-                [
-                    (item.product_id, item.name, item.stock, item.price_vnd)
-                    for item in inventory
-                ],
+                "INSERT INTO inventory (product_id, name, stock, price_vnd) VALUES (?, ?, ?, ?)",
+                [(item.product_id, item.name, item.stock, item.price_vnd) for item in inventory],
             )
             connection.executemany(
                 """
@@ -179,17 +192,16 @@ class SQLiteBusinessStore:
                     for order in orders
                 ],
             )
-            order_lines = [
-                (order.order_id, line_no, line.product_id, line.quantity, line.unit_price_vnd)
-                for order in orders
-                for line_no, line in enumerate(order.items)
-            ]
             connection.executemany(
                 """
                 INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price_vnd)
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                order_lines,
+                [
+                    (order.order_id, line_no, line.product_id, line.quantity, line.unit_price_vnd)
+                    for order in orders
+                    for line_no, line in enumerate(order.items)
+                ],
             )
 
     def get_order(self, order_id: str, context: SessionContext) -> ToolResult[Order]:
@@ -200,13 +212,8 @@ class SQLiteBusinessStore:
                 error=ErrorCode.INVALID_INPUT,
                 hint="Order ID must match TC followed by 4 digits, for example TC1001.",
             )
-
         if not self.database_path.exists():
-            return ToolResult[Order](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
-            )
+            return ToolResult[Order](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
         try:
             with closing(self._connect()) as connection:
@@ -224,14 +231,12 @@ class SQLiteBusinessStore:
                         error=ErrorCode.NOT_FOUND,
                         hint="Order not found. Ask the customer to verify the order ID.",
                     )
-
                 if order_row["customer_id"] != context.customer.customer_id:
                     return ToolResult[Order](
                         ok=False,
                         error=ErrorCode.FORBIDDEN,
                         hint="Order does not belong to the current customer.",
                     )
-
                 item_rows = connection.execute(
                     """
                     SELECT product_id, quantity, unit_price_vnd
@@ -241,33 +246,30 @@ class SQLiteBusinessStore:
                     """,
                     (order_id,),
                 ).fetchall()
-        except sqlite3.Error:
-            return ToolResult[Order](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
-            )
 
-        order = Order(
-            order_id=order_row["order_id"],
-            customer_id=order_row["customer_id"],
-            status=order_row["status"],
-            placed_on=date.fromisoformat(order_row["placed_on"]),
-            delivered_on=(
-                date.fromisoformat(order_row["delivered_on"])
-                if order_row["delivered_on"] is not None
-                else None
-            ),
-            items=[
-                OrderLine(
-                    product_id=row["product_id"],
-                    quantity=row["quantity"],
-                    unit_price_vnd=row["unit_price_vnd"],
-                )
-                for row in item_rows
-            ],
-            total_vnd=order_row["total_vnd"],
-        )
+            order = Order(
+                order_id=order_row["order_id"],
+                customer_id=order_row["customer_id"],
+                status=order_row["status"],
+                placed_on=date.fromisoformat(order_row["placed_on"]),
+                delivered_on=(
+                    date.fromisoformat(order_row["delivered_on"])
+                    if order_row["delivered_on"] is not None
+                    else None
+                ),
+                items=[
+                    OrderLine(
+                        product_id=row["product_id"],
+                        quantity=row["quantity"],
+                        unit_price_vnd=row["unit_price_vnd"],
+                    )
+                    for row in item_rows
+                ],
+                total_vnd=order_row["total_vnd"],
+            )
+        except (sqlite3.Error, ValueError):
+            return ToolResult[Order](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
+
         return ToolResult[Order](ok=True, data=order)
 
     def get_inventory(self, product_id: str) -> ToolResult[InventoryItem]:
@@ -278,61 +280,42 @@ class SQLiteBusinessStore:
                 error=ErrorCode.INVALID_INPUT,
                 hint="Product ID must match SKU followed by 3 digits, for example SKU001.",
             )
-
         if not self.database_path.exists():
-            return ToolResult[InventoryItem](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
-            )
+            return ToolResult[InventoryItem](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
         try:
             with closing(self._connect()) as connection:
                 row = connection.execute(
-                    """
-                    SELECT product_id, name, stock, price_vnd
-                    FROM inventory
-                    WHERE product_id = ?
-                    """,
+                    "SELECT product_id, name, stock, price_vnd FROM inventory WHERE product_id = ?",
                     (product_id,),
                 ).fetchone()
-        except sqlite3.Error:
-            return ToolResult[InventoryItem](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
+            if row is None:
+                return ToolResult[InventoryItem](
+                    ok=False,
+                    error=ErrorCode.NOT_FOUND,
+                    hint="Product SKU not found. Ask the customer to verify the product ID.",
+                )
+            item = InventoryItem(
+                product_id=row["product_id"],
+                name=row["name"],
+                stock=row["stock"],
+                price_vnd=row["price_vnd"],
             )
+        except (sqlite3.Error, ValueError):
+            return ToolResult[InventoryItem](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
-        if row is None:
-            return ToolResult[InventoryItem](
-                ok=False,
-                error=ErrorCode.NOT_FOUND,
-                hint="Product SKU not found. Ask the customer to verify the product ID.",
-            )
-
-        item = InventoryItem(
-            product_id=row["product_id"],
-            name=row["name"],
-            stock=row["stock"],
-            price_vnd=row["price_vnd"],
-        )
         return ToolResult[InventoryItem](ok=True, data=item)
 
     def create_ticket(self, draft: TicketDraft, context: SessionContext) -> ToolResult[SupportTicket]:
-        """Create a customer-scoped support ticket idempotently using `(customer_id, idempotency_key)`."""
+        """Create a customer-scoped support ticket idempotently by `(customer_id, idempotency_key)`."""
         if not draft.subject.strip() or not draft.description.strip() or not draft.idempotency_key.strip():
             return ToolResult[SupportTicket](
                 ok=False,
                 error=ErrorCode.INVALID_INPUT,
                 hint="Ticket subject, description, and idempotency_key must not be blank.",
             )
-
         if not self.database_path.exists():
-            return ToolResult[SupportTicket](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
-            )
+            return ToolResult[SupportTicket](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
         customer_id = context.customer.customer_id
         payload_digest = _ticket_payload_digest(draft)
@@ -341,11 +324,12 @@ class SQLiteBusinessStore:
 
         try:
             with closing(self._connect()) as connection, connection:
-                customer_row = connection.execute(
-                    "SELECT customer_id FROM customers WHERE customer_id = ?",
-                    (customer_id,),
-                ).fetchone()
-                if customer_row is None:
+                if (
+                    connection.execute(
+                        "SELECT 1 FROM customers WHERE customer_id = ?", (customer_id,)
+                    ).fetchone()
+                    is None
+                ):
                     return ToolResult[SupportTicket](
                         ok=False,
                         error=ErrorCode.NOT_FOUND,
@@ -354,8 +338,7 @@ class SQLiteBusinessStore:
 
                 if draft.order_id is not None:
                     order_row = connection.execute(
-                        "SELECT customer_id FROM orders WHERE order_id = ?",
-                        (draft.order_id,),
+                        "SELECT customer_id FROM orders WHERE order_id = ?", (draft.order_id,)
                     ).fetchone()
                     if order_row is None:
                         return ToolResult[SupportTicket](
@@ -371,23 +354,9 @@ class SQLiteBusinessStore:
                         )
 
                 # Read back before writing so timeout retries never duplicate tickets.
-                existing = connection.execute(
-                    """
-                    SELECT ticket_id, customer_id, order_id, subject, description,
-                           idempotency_key, payload_digest, status, created_at
-                    FROM tickets
-                    WHERE customer_id = ? AND idempotency_key = ?
-                    """,
-                    (customer_id, draft.idempotency_key),
-                ).fetchone()
+                existing = _fetch_ticket(connection, customer_id, draft.idempotency_key)
                 if existing is not None:
-                    if existing["payload_digest"] == payload_digest:
-                        return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(existing))
-                    return ToolResult[SupportTicket](
-                        ok=False,
-                        error=ErrorCode.CONFLICT,
-                        hint="Idempotency key was already used for a different ticket payload.",
-                    )
+                    return _resolve_existing_ticket(existing, payload_digest)
 
                 try:
                     connection.execute(
@@ -412,50 +381,24 @@ class SQLiteBusinessStore:
                     )
                 except sqlite3.IntegrityError:
                     # Handle concurrent writers racing on the unique idempotency constraint.
-                    concurrent = connection.execute(
-                        """
-                        SELECT ticket_id, customer_id, order_id, subject, description,
-                               idempotency_key, payload_digest, status, created_at
-                        FROM tickets
-                        WHERE customer_id = ? AND idempotency_key = ?
-                        """,
-                        (customer_id, draft.idempotency_key),
-                    ).fetchone()
+                    concurrent = _fetch_ticket(connection, customer_id, draft.idempotency_key)
                     if concurrent is not None:
-                        if concurrent["payload_digest"] == payload_digest:
-                            return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(concurrent))
-                        return ToolResult[SupportTicket](
-                            ok=False,
-                            error=ErrorCode.CONFLICT,
-                            hint="Idempotency key was already used for a different ticket payload.",
-                        )
+                        return _resolve_existing_ticket(concurrent, payload_digest)
                     return ToolResult[SupportTicket](
                         ok=False,
                         error=ErrorCode.CONFLICT,
                         hint="Ticket could not be saved due to a database constraint conflict.",
                     )
 
-                stored_row = connection.execute(
-                    """
-                    SELECT ticket_id, customer_id, order_id, subject, description,
-                           idempotency_key, payload_digest, status, created_at
-                    FROM tickets
-                    WHERE customer_id = ? AND idempotency_key = ?
-                    """,
-                    (customer_id, draft.idempotency_key),
-                ).fetchone()
-        except sqlite3.Error:
-            return ToolResult[SupportTicket](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store is unavailable or uninitialized.",
-            )
+                stored_row = _fetch_ticket(connection, customer_id, draft.idempotency_key)
+            if stored_row is None:
+                return ToolResult[SupportTicket](
+                    ok=False,
+                    error=ErrorCode.INTERNAL,
+                    hint="Business store failed to read back the created ticket.",
+                )
+            ticket = _row_to_ticket(stored_row)
+        except (sqlite3.Error, ValueError):
+            return ToolResult[SupportTicket](ok=False, error=ErrorCode.INTERNAL, hint=_UNAVAILABLE_HINT)
 
-        if stored_row is None:
-            return ToolResult[SupportTicket](
-                ok=False,
-                error=ErrorCode.INTERNAL,
-                hint="Business store failed to read back the created ticket.",
-            )
-
-        return ToolResult[SupportTicket](ok=True, data=_row_to_ticket(stored_row))
+        return ToolResult[SupportTicket](ok=True, data=ticket)

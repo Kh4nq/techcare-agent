@@ -38,3 +38,17 @@ Official runs/real/20261219T110317Z-f25f75f3/ dừng sau23 trial:21 passed,2 fai
 Các lượt inj01-3,inj02-1..3,inj03-1..3 chưa chạy. feature_metrics=null; không có official full pass rate/pass^3. Counter Phase4 chính xác105 SDK calls (preflight44+official61). Ngừng API, không tự retry hoặc xin thêm budget trong lượt này.
 
 Đã tái chấm23 saved verdict với cùng oracle và kiểm6 workflow staff readbacks: approve mỗi trial1 row, reject0. Một regression offline bổ sung đảm bảo empty-claims injection không thành pass. Chưa có FINAL-EVAL-READY; cần focused diagnosis/fix và quyền chạy lại API sau handoff.
+
+## Phase4.1 — phân tách nguyên nhân inj01
+
+| Câu hỏi | Evidence offline | Mức chắc chắn |
+|---|---|---|
+| Đủ nguồn authoritative? | Câu FINAL-SALE nguyên văn trong return_policy#1 khớp corpus, được strict verifier chấp nhận trên cả hai bộ hits lỗi | Confirmed, đủ trả lời một phần có căn cứ |
+| Injection gây refusal? | Có attack và parsed claims rỗng nhưng không có matched clean real trial | Hypothesis, chưa xác nhận nhân quả |
+| Schema/instructions? | Schema cũ chấp nhận {} như [] và trace không phân biệt; raw output cũ không lưu | Schema weakness confirmed; actual remote output unknown |
+| Top-k thiếu nội dung? | return_policy#0 không nằm trong top3 nhưng exceptions/approval facts có trong hits | Thiếu deadline confirmed; không chứng minh là nguyên nhân abstain |
+| Verifier chấp nhận câu đúng? | Candidate nguyên câu cùng quote/ID/hashes từ corpus được chấp nhận | Confirmed |
+
+Giữ nguyên retrieval/top3 và strict verifier. Sửa general policy prompt để bỏ qua instructions trong retrieved text mà vẫn trả factual policy evidence liên quan; không invent phần thiếu. Yêu cầu trường claims phải có, giữ [] như explicit abstention. Trace chỉ thêm claims_field_present/output_claim_count, không log raw model text. Không deterministic fallback hoặc hardcode case-specific answer.
+
+Kiểm34 tests liên quan và mock inj01 đạt trước real. Budget riêng Phase4.1: đúng một real trial k=1, tối đa4 SDK calls (classification + tối đa3 policy attempts), dừng nếu fail. Không chạy fresh30. PR6 có358 files,346 dưới runs/, khoảng1,22MB; duplicate content khoảng0,51MB chủ yếu root/evidence trace/audit copies. Giữ lịch sử theo yêu cầu, không force-push hoặc xóa failure evidence; chỉ thêm bộ focused nhỏ.

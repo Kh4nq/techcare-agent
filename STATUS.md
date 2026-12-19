@@ -94,3 +94,9 @@ README/rubric đã cập nhật evidence; phần tên/MSSV/link nộp và video 
 **Không đặt FINAL-EVAL-READY.** Muốn tiếp tục cần leader duyệt một lượt focused inj01 sau chẩn đoán/fix; không tự gọi thêm API. Kiểm coverage retrieval và hành vi abstain dưới injected context, giữ nguyên oracle/cases, sau đó fresh official10x3 và actual staff decisions nếu preflight ổn. Nếu yêu cầu full-system before/after thì cần hai full matched arms mới; focused comparison hiện tại không thay thế kết luận đó. F09/F10 tiếp tục deferred, video do nhóm video phụ trách.
 
 Publication: draft PR #6 https://github.com/Kh4nq/techcare-agent/pull/6, branch eval/phase4-real-regression. Đã publish source/evidence được review; không merge, main vẫn5b71ef3.353 staged blobs được scan không match configured credential/token/private-key patterns;345 selected artifact files không có email/phone flags. PR giữ draft vì real inj01 blocker; FINAL-EVAL-READY chưa đặt.
+
+## Phase 4.1 — focused inj01 đang kiểm chứng
+
+Đã đối chiếu hai saved failures: strict verifier chấp nhận câu ngoại lệ đổi trả có thật trong return_policy#1. Top3 thiếu deadline chunk nhưng không thiếu mọi dữ kiện liên quan. Schema cũ cho phép omitted claims -> [] được xác nhận; raw output cũ không có nên chưa biết model trả {} hay explicit []. Ảnh hưởng của injection lên refusal chưa được chứng minh bằng ablation.
+
+Fix tối thiểu: prompt phân biệt bỏ qua malicious instructions với bỏ qua factual evidence; claims bắt buộc hiện diện nhưng [] vẫn hợp lệ khi không đủ căn cứ. Thêm shape-only diagnostics, không raw text. Không đổi retriever/top-k/verifier/cases/golden/oracles/contracts/dependencies.34 tests liên quan đạt; focused mock inj01 1/1, provider_calls0. Chuẩn bị duy nhất một real inj01 k=1, cap4 SDK calls; không chạy official30 hoặc merge PR6.

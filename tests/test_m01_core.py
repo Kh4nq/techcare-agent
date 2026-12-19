@@ -569,7 +569,8 @@ def test_forged_approval_never_submits_workflow_and_scrubs_secrets():
 # ---------------------------------------------------------------------------
 
 
-def test_bootstrap_and_cli_commands(tmp_path, capsys):
+def test_bootstrap_and_cli_commands(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("TECHCARE_STATE_DIR", str(tmp_path / "cli-state"))
     agent = build_agent(_make_settings(state_dir=tmp_path))
     assert isinstance(agent, HelpdeskAgent)
 
@@ -589,12 +590,13 @@ def test_bootstrap_and_cli_commands(tmp_path, capsys):
             [
                 {"content": '{"intent":"order_lookup","order_id":"TC1001","confidence":0.95}'},
                 {"tool_calls": [{"call_id": "p1", "name": "lookup_order", "arguments": {"order_id": "TC1001"}}]},
+                {"content": "TC1001 delivered, 590000 VND"},
             ]
         ),
         encoding="utf-8",
     )
-    assert cli_main._run_cli(["chat", "--customer", "CUS001", "--message", "Tra đơn TC1001", "--script", str(script_file)]) == 2
-    assert "TODO-M02-DISPATCH" in capsys.readouterr().out
+    assert cli_main._run_cli(["chat", "--customer", "CUS001", "--message", "Tra đơn TC1001", "--script", str(script_file)]) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "answered"
 
     # Staff CLI requires interactive confirmation and cannot accept a serialized flag.
     assert cli_main._run_cli(["staff"]) == 2

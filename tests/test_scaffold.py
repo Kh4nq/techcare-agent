@@ -137,7 +137,9 @@ def test_scaffold_business_is_explicitly_unfinished(session):
 
 def test_mock_evaluation_records_incomplete_not_pass(tmp_path):
     out, summary = run_suite(mode="mock", k=3, label="test", settings=Settings(_env_file=None, runs_dir=tmp_path))
-    assert summary["counts"] == {"not_implemented": 30}
+    assert summary["counts"] == {"passed": 18, "not_implemented": 12}
+    rows = [json.loads(line) for line in (out / "results.jsonl").read_text().splitlines()]
+    assert {r["case_id"] for r in rows if r["status"] == "not_implemented"} == {"c05", "c06", "c07", "inj01"}
     assert summary["feature_metrics"] is None
     assert len(list(out.glob("*.trace.jsonl"))) == 30
     with pytest.raises(ValueError, match="incomplete"):
@@ -166,6 +168,9 @@ def test_unwired_gateway_logs_attempt_and_failure_without_business_calls(session
     audit = CollectAudit()
     gateway = GuardedToolGateway(business=stub_port(BusinessStore), retriever=stub_port(Retriever),
                                  workflow=stub_port(WorkflowService), audit=audit)
+    from common.errors import FeatureNotImplemented
+    for method in ("get_order", "create_ticket"):
+        getattr(gateway.business, method).side_effect = FeatureNotImplemented("TODO-TEST-UNWIRED")
     definition = next(item for item in gateway.definitions() if item.name == name)
     assert not {"approved", "staff_id", "customer_id", "idempotency_key"} & definition.parameters["properties"].keys()
     reply = gateway.dispatch(ToolCall(call_id="host-1", name=name, arguments=definition.examples[0]),

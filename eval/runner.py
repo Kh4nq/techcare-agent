@@ -246,7 +246,11 @@ def _snapshot_sqlite_state(business_db: Path, memory_db: Path, data_dir: Path) -
             tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             for table in ("memory_facts", "facts", "memories"):
                 if table in tables:
-                    state["memory_facts"] = [dict(row) for row in conn.execute(f"SELECT * FROM {table}")]
+                    state["memory_facts"] = [
+                        {**dict(row), "key": dict(row).get("fact_key", dict(row).get("key")),
+                         "value": dict(row).get("fact_value", dict(row).get("value"))}
+                        for row in conn.execute(f"SELECT * FROM {table}")
+                    ]
                     break
         finally:
             conn.close()
@@ -279,7 +283,12 @@ def _default_trial_factory(
     def _init() -> None:
         business.initialize()
         memory.initialize()
-        retriever.ingest(data_dir / "policies")
+        # An unused M03 stub must not prevent lookup/ticket/memory evaluation.
+        if case.id in {"c05", "c06", "c07", "inj01"}:
+            retriever.ingest(data_dir / "policies")
+        # Initialize only M04-owned tables so absence of ledger rows is observed.
+        with workflow._db():
+            pass
 
     return TrialContext(
         business=business,

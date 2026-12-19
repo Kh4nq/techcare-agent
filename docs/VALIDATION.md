@@ -49,3 +49,10 @@ Báo cáo source-copy local: `tmp/source-copy-validation.json`, copy tại `tmp/
 M04 độc lập đạt 69 tests, M04 cùng integration đạt 75 tests. Full suite trước merge 132 tests, sau merge trên main 132 tests đạt trong 24.49s. main.py check đạt và không gọi API. Mỗi trial approve/reject dùng SQLite checkpoint/ledger thật, M02/M03 dùng mocks. Subprocess kiểm restart và replay.
 
 PR #1 merge 8675bf8e8dae10af503e9feff3f9f4da1e5e81c8; PR #2 merge 0b651a50eec9318ab86b6cde0fd10294241150aa. Hai fixes giữ nguyên commit tác giả. Mock eval module hiện tại vẫn incomplete, 30 not_implemented, không có metric chất lượng.
+
+
+## Phase 3.2 sau merge M02
+
+PR #3 merge commit 3b33f5b26f77221844461e0f249405917f695cf9, fixes bc80966/b360598, giữ contributor history. M02 independent 27 tests đạt, M02/audit/integration 33 tests đạt. Full suite trước merge 164 tests, sau merge 164 tests đạt trong 37.22s. main.py check đạt, không có provider call.
+
+Kiểm thực tế concurrency seed/ticket/memory, memory trong interpreter mới, approval với M02 order DB và M04 ledger/checkpoint. Mock-only M03 giúp 30 E2E trials đạt trên real stores/workflow. Khi dùng M03 stub hiện tại, 18 trial đạt và 12 not_implemented, feature_metrics=null. Không có metric chất lượng LLM.

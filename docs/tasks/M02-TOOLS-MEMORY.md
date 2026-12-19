@@ -151,3 +151,16 @@ Gửi phần bắt buộc trước. Để tính năng nâng cao sau khi hệ th�
   - `A09` (MCP Server) giữ trạng thái hoãn theo mục 14, chỉ triển khai sau khi hệ thống bắt buộc tích hợp xong và leader duyệt dependency mới.
   - `tests/test_scaffold.py` (thuộc M01, không chỉnh sửa) vẫn còn test Phase 0 `test_unwired_gateway_logs_attempt_and_failure_without_business_calls` kỳ vọng `NOT_IMPLEMENTED`; M01 cập nhật test này khi ghép nhánh.
   - Đánh giá toàn hệ thống (E01–E03), review PR và kiểm tra bảo mật tích hợp thuộc trách nhiệm M01 sau khi nhánh được phép push và mở PR vào `main`.
+
+
+### Independent audit Phase 3.2
+
+Audit diff PR #3 chỉ có năm file thuộc M02. Shared contracts/dependencies, M03 và optional MCP giữ nguyên.
+
+Đã sửa seed initialization bằng BEGIN IMMEDIATE để tránh hai process seed trùng. Gateway ticket key giữ theo customer/session/run của một thao tác, còn payload digest dùng phát hiện conflict. Caller retry thao tác phải giữ run_id; request mới dùng run_id mới. Memory từ chối filter sai kiểu. Domain exception chuyển thành hint an toàn.
+
+Tích hợp composition root tự initialize business/memory do nó tạo, không reset dữ liệu cũ. Eval snapshot ánh xạ fact_key/fact_value sang key/value và chỉ initialize M03 cho các case cần M03. Ledger trống được kiểm qua bảng M04 thật.
+
+Đã chạy riêng 27 tests tác giả. Bộ M02/audit/integration đạt 33 tests. Tests concurrency kiểm seed một lần, ticket một row, payload conflict và memory fact mới nhất. Memory được đọc lại qua interpreter mới. Integration dùng M01+M02+M04 thật, chỉ mock M03, chạy 10 case × k=3 đạt 30 trial. Đây là số đo mock integration, không là chất lượng LLM.
+
+Khi không mock M03, chỉ 18 trial của c01/c02/c03/c04/inj02/inj03 đạt; 12 trial c05/c06/c07/inj01 vẫn not_implemented và feature_metrics=null. Tích hợp M03/Recall@3 và eval cuối tiếp tục pending. Audit attempt failure chặn write; lỗi outcome sau commit phải readback/retry idempotent như M04.
